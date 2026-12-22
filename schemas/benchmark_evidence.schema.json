@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rag-finance-earning/schemas/benchmark_evidence/1.0.0",
+  "title": "Benchmark evidence",
+  "description": "หนึ่งบรรทัดใน data/benchmark/evidence.jsonl = ตัวเลขหนึ่งค่า (บริษัท, ปีงบ, metric) ค่าจริงจาก XBRL companyfacts และทุกตำแหน่งที่ค่านี้ปรากฏในตารางของ section ที่ถูก chunk",
+  "x-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "evidence_id",
+    "ticker",
+    "fiscal_year",
+    "metric",
+    "concept",
+    "xbrl_unit",
+    "value",
+    "value_display",
+    "unit",
+    "period_start",
+    "period_end",
+    "source_doc_id",
+    "accession",
+    "locations"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^ev-[a-z0-9]+-fy[0-9]{4}-[a-z_]+$",
+      "description": "ev-{ticker}-fy{ปี}-{metric}"
+    },
+    "ticker": {
+      "type": "string",
+      "pattern": "^[A-Z.]{1,6}$"
+    },
+    "fiscal_year": {
+      "type": "integer"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "concept": {
+      "type": "string",
+      "description": "ชื่อ concept ใน US-GAAP taxonomy เช่น RevenueFromContractWithCustomerExcludingAssessedTax"
+    },
+    "xbrl_unit": {
+      "type": "string",
+      "enum": [
+        "USD",
+        "USD/shares"
+      ]
+    },
+    "value": {
+      "type": "number",
+      "description": "ค่าเต็มจาก XBRL (ดอลลาร์ หรือ ดอลลาร์ต่อหุ้น)"
+    },
+    "value_display": {
+      "type": "number",
+      "description": "ค่าในหน่วย unit (ตรงกับตัวเลขที่พิมพ์ในตาราง)"
+    },
+    "unit": {
+      "type": "string",
+      "enum": [
+        "USD millions",
+        "USD per share"
+      ]
+    },
+    "period_start": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "date",
+      "description": "null = ค่า ณ วันที่ (งบดุล)"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "source_doc_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+-10k-fy[0-9]{4}$",
+      "description": "เล่มที่ใช้เป็นแหล่งเฉลย (เล่มของปีนั้น หรือเล่มถัดไปที่ใกล้ที่สุด)"
+    },
+    "accession": {
+      "type": "string"
+    },
+    "locations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "doc_id",
+          "section",
+          "block_idx",
+          "row_idx",
+          "col_idx",
+          "statement",
+          "table_title",
+          "row_label",
+          "cell_text",
+          "char_start",
+          "char_end"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "doc_id": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "block_idx": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "index ของตารางใน data/interim/blocks/{doc_id}.jsonl"
+          },
+          "row_idx": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "แถวเนื้อหาของตาราง (เทียบกับ metadata.row_start/row_end ของ chunk)"
+          },
+          "col_idx": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "statement": {
+            "type": "string"
+          },
+          "table_title": {
+            "type": "string"
+          },
+          "row_label": {
+            "type": "string"
+          },
+          "cell_text": {
+            "type": "string",
+            "description": "ตัวเลขหลัง normalize เช่น '245,122'"
+          },
+          "char_start": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "ตำแหน่งตัวเลขใน data/interim/clean_text/{doc_id}.txt"
+          },
+          "char_end": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  },
+  "x-status": "stable"
+}

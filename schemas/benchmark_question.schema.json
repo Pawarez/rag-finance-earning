@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rag-finance-earning/schemas/benchmark_question/1.0.0",
+  "title": "Benchmark question",
+  "description": "หนึ่งบรรทัดใน data/benchmark/questions.jsonl (ฮีโร่ -> เจ) ไฟล์นี้เป็นไฟล์เดียวของ benchmark ที่ส่งเข้าระบบ RAG ได้ จงใจไม่มีข้อมูลเฉลย ประเภทคำถาม หรือปี เพื่อกันเฉลยหลุดเข้า prompt",
+  "x-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "question_id",
+    "question"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "question_id": {
+      "type": "string",
+      "pattern": "^q-[a-z0-9_-]+$",
+      "description": "รหัสคงที่ (สร้างซ้ำได้ค่าเดิม) เช่น q-pilot-01, q-msft-lookup-revenue-fy2024"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 10,
+      "description": "คำถามภาษาอังกฤษ"
+    }
+  },
+  "examples": [
+    {
+      "question_id": "q-pilot-01",
+      "question": "According to Microsoft's annual report, what was its total revenue for FY2024?"
+    }
+  ],
+  "x-status": "stable"
+}

@@ -1,0 +1,123 @@
+# ค่าตั้งของการสร้างชุดคำถาม + เฉลย (python -m src.benchmark.build)
+# เฉลยตัวเลขมาจาก XBRL companyfacts ของ SEC (ค่าเต็ม) แล้วจับคู่กับแถวในตารางของ chunk เพื่อทำ evidence map
+seed: 42
+out_dir: data/benchmark
+tolerance: 0.005          # คำตอบตัวเลขถูก ถ้าคลาดไม่เกิน ±0.5% (relative)
+
+# จำนวนคำถามต่อบริษัท (ประมาณ; ถ้าข้อมูลไม่พอจะได้น้อยกว่า)
+per_company:
+  lookup_per_year: 3      # ถามค่าตรง ๆ ต่อปีงบ
+  change: 2               # เปลี่ยนแปลงเท่าไหร่ระหว่าง 2 ปี (ผลต่าง)
+  growth: 2               # โตกี่ % ระหว่าง 2 ปี
+  margin: 2               # gross / operating / net margin
+  free_cash_flow: 1       # operating cash flow - capex
+  multi_year: 1           # ขอค่าครบทุกปี (วัดว่าค้นเจอครบทุกปีไหม)
+  cross_company: 1        # เทียบกับบริษัทอื่นในปีเดียวกัน
+  unanswerable: 1         # ปีที่ไม่มีในข้อมูล
+# คำถามที่ถามถึงบริษัทที่ไม่อยู่ในชุดข้อมูล (ต้องตอบว่าไม่ทราบ)
+unanswerable_outside_companies: [Oracle, Salesforce, IBM]
+
+# ตัวชี้วัด: concepts เรียงตามลำดับที่ลองหา (บริษัทใช้ชื่อ concept ต่างกัน)
+# statement = งบที่ค่านี้อยู่, label = regex ของชื่อแถวที่ยอมรับเมื่อเจอในตารางอื่น
+metrics:
+  revenue:
+    phrase: total revenue
+    concepts: [Revenues, RevenueFromContractWithCustomerExcludingAssessedTax, SalesRevenueNet]
+    statement: income_statement
+    period: duration
+    unit: USD
+    label: '^(total\s+)?(net\s+)?(revenues?|sales)\b'
+  gross_profit:
+    phrase: gross profit
+    concepts: [GrossProfit]
+    statement: income_statement
+    period: duration
+    unit: USD
+    label: '^gross\s+(profit|margin)\b'
+  operating_income:
+    phrase: operating income
+    concepts: [OperatingIncomeLoss]
+    statement: income_statement
+    period: duration
+    unit: USD
+    label: '^(total\s+)?operating\s+income\b|^income\s+from\s+operations\b'
+  net_income:
+    phrase: net income
+    concepts: [NetIncomeLoss, ProfitLoss]   # Broadcom ใช้ ProfitLoss (ไม่มีส่วนได้เสียที่ไม่มีอำนาจควบคุม)
+    statement: income_statement
+    period: duration
+    unit: USD
+    label: '^net\s+income\b'
+  research_and_development:
+    phrase: research and development expense
+    concepts: [ResearchAndDevelopmentExpense, ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost]
+    statement: income_statement
+    period: duration
+    unit: USD
+    label: '^research\s+and\s+development\b'
+  diluted_eps:
+    phrase: diluted earnings per share
+    concepts: [EarningsPerShareDiluted]
+    statement: income_statement
+    period: duration
+    unit: USD/shares
+    label: '^diluted\b|per\s+share.*diluted'   # Intel: "Earnings (loss) per share attributable to Intel—diluted"
+  total_assets:
+    phrase: total assets
+    concepts: [Assets]
+    statement: balance_sheet
+    period: instant
+    unit: USD
+    label: '^total\s+assets\b'
+  total_liabilities:
+    phrase: total liabilities
+    concepts: [Liabilities]
+    statement: balance_sheet
+    period: instant
+    unit: USD
+    label: '^total\s+liabilities$'
+  stockholders_equity:
+    phrase: total stockholders' equity
+    concepts: [StockholdersEquity, StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest]
+    statement: balance_sheet
+    period: instant
+    unit: USD
+    label: "^total\\s+(stockholders|shareholders)['’]?\\s+equity\\b"
+  cash_and_equivalents:
+    phrase: cash and cash equivalents
+    concepts: [CashAndCashEquivalentsAtCarryingValue]
+    statement: balance_sheet
+    period: instant
+    unit: USD
+    label: '^cash\s+and\s+cash\s+equivalents\b'
+  operating_cash_flow:
+    phrase: net cash provided by operating activities
+    concepts: [NetCashProvidedByUsedInOperatingActivities]
+    statement: cash_flow
+    period: duration
+    unit: USD
+    label: '^net\s+cash\s+(provided\s+by|from)\s+operati|^net\s+cash\s+from\s+operations'
+  capital_expenditures:
+    phrase: capital expenditures (purchases of property and equipment)
+    concepts: [PaymentsToAcquirePropertyPlantAndEquipment, PaymentsToAcquireProductiveAssets]
+    statement: cash_flow
+    period: duration
+    unit: USD
+    label: '(additions\s+to|purchases?\s+(of|related\s+to))\s+property|capital\s+expenditures'
+
+# อัตราส่วน = ตัวตั้ง / ตัวหาร x 100
+margins:
+  gross_margin: {phrase: gross margin, numerator: gross_profit, denominator: revenue}
+  operating_margin: {phrase: operating margin, numerator: operating_income, denominator: revenue}
+  net_margin: {phrase: net profit margin, numerator: net_income, denominator: revenue}
+
+# metric ที่ใช้ในคำถามแต่ละประเภท
+use:
+  change: [revenue, net_income, operating_income, total_assets, operating_cash_flow]
+  growth: [revenue, net_income, operating_income, research_and_development]
+  multi_year: [revenue, net_income, operating_cash_flow]
+  cross_company: [revenue, net_income, operating_income]
+
+# ชุดนำร่อง 4 ข้อ (split = pilot) สำหรับทดสอบ end-to-end ก่อนรันเต็มชุด
+pilot:
+  ticker: MSFT

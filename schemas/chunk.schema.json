@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rag-finance-earning/schemas/chunk/1.0.0",
+  "title": "Chunk",
+  "description": "หนึ่งบรรทัดใน data/processed/chunks_{chunk_set}.jsonl (ฮีโร่ -> เจ). chunk_id ไม่ซ้ำภายในชุดเดียวกัน; คีย์ที่ไม่ซ้ำทั้งระบบคือ (metadata.chunk_set, chunk_id). metadata เป็นค่าเดี่ยวทั้งหมด (string/integer/number/boolean) ส่งเข้า ChromaDB ได้ทันที; field ที่ไม่มีค่าจะไม่ปรากฏ (ไม่มี null)",
+  "x-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "chunk_id",
+    "text",
+    "metadata"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "chunk_id": {
+      "type": "string",
+      "description": "รหัสคงที่ รันซ้ำได้ค่าเดิม: {doc_id}::{section}::{kind}::{เลข 4 หลัก}; kind = naive | text | table (นับแยกต่อ section+kind)",
+      "pattern": "^[a-z0-9]+-10k-fy[0-9]{4}::(item_[0-9]{1,2}[a-c]?|cover|full)::(naive|text|table)::[0-9]{4}$",
+      "examples": [
+        "msft-10k-fy2024::item_8::table::0003",
+        "nvda-10k-fy2026::item_15::naive::0011"
+      ]
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "description": "ข้อความที่นำไป embed และใส่ใน context ของ LLM (table_aware: มีบรรทัดบริบท บริษัท | ชื่องบ | หน่วย ซ้ำทุก chunk)"
+    },
+    "metadata": {
+      "$ref": "#/$defs/metadata"
+    }
+  },
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "required": [
+        "doc_id",
+        "ticker",
+        "company",
+        "cik",
+        "fiscal_year",
+        "period_end",
+        "filing_date",
+        "filing_year",
+        "accession",
+        "form",
+        "source_url",
+        "chunk_set",
+        "strategy",
+        "section",
+        "block_type",
+        "chunk_index",
+        "block_start",
+        "block_end",
+        "char_start",
+        "char_end",
+        "fiscal_years",
+        "n_tokens"
+      ],
+      "additionalProperties": false,
+      "patternProperties": {
+        "^fy_[0-9]{4}$": {
+          "const": true,
+          "description": "flag ปีงบที่ chunk นี้มีข้อมูล (เทียบเท่า fiscal_years) ใช้กรองใน ChromaDB เช่น where={\"fy_2024\": true}"
+        }
+      },
+      "properties": {
+        "doc_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+-10k-fy[0-9]{4}$",
+          "description": "รหัสเอกสาร = {ticker ตัวเล็ก}-10k-fy{ปีงบ}"
+        },
+        "ticker": {
+          "type": "string",
+          "pattern": "^[A-Z.]{1,6}$"
+        },
+        "company": {
+          "type": "string",
+          "description": "ชื่อบริษัทตาม data/catalog/companies.csv"
+        },
+        "cik": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "description": "เลข CIK ของ SEC เติม 0 ครบ 10 หลัก"
+        },
+        "sector": {
+          "type": "string"
+        },
+        "industry": {
+          "type": "string"
+        },
+        "fiscal_year": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 2100,
+          "description": "ปีงบของเล่ม 10-K = ปีของวันสิ้นปีบัญชี (NVIDIA สิ้นสุด ม.ค. 2026 -> 2026)"
+        },
+        "period_end": {
+          "type": "string",
+          "format": "date",
+          "description": "วันสิ้นปีบัญชีของเล่ม (YYYY-MM-DD)"
+        },
+        "filing_date": {
+          "type": "string",
+          "format": "date",
+          "description": "วันที่ยื่นต่อ SEC"
+        },
+        "filing_year": {
+          "type": "integer",
+          "minimum": 2000,
+          "maximum": 2100
+        },
+        "accession": {
+          "type": "string",
+          "pattern": "^[0-9]{10}-[0-9]{2}-[0-9]{6}$"
+        },
+        "form": {
+          "const": "10-K"
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://www\\.sec\\.gov/"
+        },
+        "chunk_set": {
+          "type": "string",
+          "enum": [
+            "naive",
+            "table_aware_markdown",
+            "table_aware_sentence",
+            "table_aware_json",
+            "table_aware_csv",
+            "table_aware_flat"
+          ],
+          "description": "ชุด chunk = ชื่อไฟล์ chunks_{chunk_set}.jsonl = ชื่อ collection ที่แนะนำ"
+        },
+        "strategy": {
+          "type": "string",
+          "enum": [
+            "naive",
+            "table_aware"
+          ]
+        },
+        "section": {
+          "type": "string",
+          "pattern": "^(item_[0-9]{1,2}[a-c]?|cover|full)$",
+          "description": "Item ของ 10-K เช่น item_8, item_7, item_1a"
+        },
+        "section_title": {
+          "type": "string"
+        },
+        "block_type": {
+          "type": "string",
+          "enum": [
+            "mixed",
+            "text",
+            "table"
+          ],
+          "description": "naive = mixed เสมอ"
+        },
+        "chunk_index": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "ลำดับ chunk ภายใน (เอกสาร, section, ชุด)"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "เลขหน้าโดยประมาณ (นับจากตัวแบ่งหน้าใน HTML)"
+        },
+        "block_start": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "index ของ block แรกใน data/interim/blocks/{doc_id}.jsonl"
+        },
+        "block_end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "char_start": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "ตำแหน่งเริ่มใน data/interim/clean_text/{doc_id}.txt (naive: clean_text[char_start:char_end] == text)"
+        },
+        "char_end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "fiscal_years": {
+          "type": "string",
+          "pattern": "^[0-9]{4}(,[0-9]{4})*$",
+          "description": "ปีงบที่ chunk มีข้อมูล เรียงใหม่->เก่า คั่นด้วยจุลภาค (ChromaDB ไม่รับ list)"
+        },
+        "statement": {
+          "type": "string",
+          "enum": [
+            "income_statement",
+            "comprehensive_income",
+            "balance_sheet",
+            "cash_flow",
+            "equity",
+            "other"
+          ],
+          "description": "ประเภทงบของตาราง (other = ตารางใน Note/อื่น ๆ) มีเฉพาะ block_type = table"
+        },
+        "statement_title": {
+          "type": "string",
+          "description": "ชื่อตาราง/ประโยคนำตารางตามต้นฉบับ"
+        },
+        "note": {
+          "type": "string",
+          "description": "หัวข้อ Note ที่ตารางอยู่ เช่น 'Note 11 - Debt'"
+        },
+        "unit": {
+          "type": "string",
+          "enum": [
+            "USD thousands",
+            "USD millions",
+            "USD billions"
+          ],
+          "description": "หน่วยของตัวเลขในตาราง (ค่าต่อหุ้นเป็นดอลลาร์จริง)"
+        },
+        "table_format": {
+          "type": "string",
+          "enum": [
+            "markdown",
+            "sentence",
+            "json",
+            "csv",
+            "flat"
+          ]
+        },
+        "n_rows": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "จำนวนแถวเนื้อหาของตารางทั้งตาราง"
+        },
+        "row_start": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "แถวเนื้อหาแรกของตารางที่อยู่ใน chunk นี้"
+        },
+        "row_end": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "n_tokens": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 256,
+          "description": "จำนวน token ตาม tokenizer ของ all-MiniLM-L6-v2 รวม [CLS]/[SEP]"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "strategy": {
+                "const": "naive"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "block_type": {
+                "const": "mixed"
+              },
+              "chunk_set": {
+                "const": "naive"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "block_type": {
+                "const": "table"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "statement",
+              "table_format",
+              "n_rows",
+              "row_start",
+              "row_end"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "examples": [
+    {
+      "chunk_id": "msft-10k-fy2024::item_8::table::0000",
+      "text": "Microsoft Corporation (MSFT) Form 10-K fiscal year 2024 | INCOME STATEMENTS | USD (In millions, except per share amounts)\n| Item | 2024 | 2023 | 2022 |\n|---|---|---|---|\n| Revenue: |  |  |  |\n| Product | 64,773 | 64,699 | 72,732 |\n| Service and other | 180,349 | 147,216 | 125,538 |\n| Total revenue | 245,122 | 211,915 | 198,270 |\n| Cost of revenue: |  |  |  |\n| Product | 15,272 | 17,804 | 19,064 |\n| Service and other | 58,842 | 48,059 | 43,586 |\n| Total cost of revenue | 74,114 | 65,863 | 62,650 |\n| Gross margin | 171,008 | 146,052 | 135,620 |\n| Research and development | 29,510 | 27,195 | 24,512 |\n| Sales and marketing | 24,456 | 22,759 | 21,825 |",
+      "metadata": {
+        "doc_id": "msft-10k-fy2024",
+        "ticker": "MSFT",
+        "company": "Microsoft Corporation",
+        "cik": "0000789019",
+        "sector": "Information Technology",
+        "industry": "Software",
+        "fiscal_year": 2024,
+        "period_end": "2024-06-30",
+        "filing_date": "2024-07-30",
+        "accession": "0000950170-24-087843",
+        "form": "10-K",
+        "source_url": "https://www.sec.gov/Archives/edgar/data/789019/000095017024087843/msft-20240630.htm",
+        "filing_year": 2024,
+        "chunk_set": "table_aware_markdown",
+        "strategy": "table_aware",
+        "section": "item_8",
+        "section_title": "FINANCIAL STATEMENTS AND SUPPLEMENTARY DATA",
+        "block_type": "table",
+        "chunk_index": 0,
+        "page": 56,
+        "block_start": 700,
+        "block_end": 700,
+        "char_start": 216831,
+        "char_end": 217194,
+        "statement": "income_statement",
+        "statement_title": "INCOME STATEMENTS",
+        "unit": "USD millions",
+        "table_format": "markdown",
+        "n_rows": 23,
+        "row_start": 1,
+        "row_end": 10,
+        "fiscal_years": "2024,2023,2022",
+        "fy_2024": true,
+        "fy_2023": true,
+        "fy_2022": true,
+        "n_tokens": 240
+      }
+    }
+  ],
+  "x-status": "stable"
+}

@@ -1,0 +1,14 @@
+# ติดตั้งใน virtual environment ของโปรเจกต์:
+#   python -m venv .venv
+#   .venv\Scripts\python -m pip install torch --index-url https://download.pytorch.org/whl/cu124
+#   .venv\Scripts\python -m pip install -r requirements.txt
+requests
+beautifulsoup4
+lxml
+pyyaml
+pandas
+tokenizers
+huggingface_hub
+sentence-transformers
+chromadb
+pytest

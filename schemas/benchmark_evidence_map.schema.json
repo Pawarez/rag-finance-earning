@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rag-finance-earning/schemas/benchmark_evidence_map/1.0.0",
+  "title": "Evidence to chunk map",
+  "description": "หนึ่งบรรทัดใน data/benchmark/evidence_map.jsonl = chunk ที่ถือว่า 'ค้นถูก' สำหรับ evidence หนึ่งชิ้นในชุด chunk หนึ่งชุด. table_aware: chunk ตารางที่มีแถวของตัวเลขนั้น; naive: chunk ที่ช่วงข้อความครอบตัวเลขนั้นทั้งตัว",
+  "x-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "evidence_id",
+    "chunk_set",
+    "chunk_ids"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^ev-[a-z0-9]+-fy[0-9]{4}-[a-z_]+$"
+    },
+    "chunk_set": {
+      "type": "string",
+      "enum": [
+        "naive",
+        "table_aware_markdown",
+        "table_aware_sentence",
+        "table_aware_json",
+        "table_aware_csv",
+        "table_aware_flat"
+      ]
+    },
+    "chunk_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    }
+  },
+  "examples": [
+    {
+      "evidence_id": "ev-msft-fy2024-revenue",
+      "chunk_set": "table_aware_markdown",
+      "chunk_ids": [
+        "msft-10k-fy2024::item_8::table::0000",
+        "msft-10k-fy2025::item_8::table::0000"
+      ]
+    }
+  ],
+  "x-status": "stable"
+}

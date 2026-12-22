@@ -1,0 +1,253 @@
+{
+  "dataset": "rag-finance-earning benchmark",
+  "schema_version": "1.0.0",
+  "schemas": {
+    "questions": "schemas/benchmark_question.schema.json",
+    "gold": "schemas/benchmark_gold.schema.json",
+    "evidence": "schemas/benchmark_evidence.schema.json",
+    "evidence_map": "schemas/benchmark_evidence_map.schema.json"
+  },
+  "generated_at": "2026-12-22T19:17:34+00:00",
+  "config": {
+    "seed": 42,
+    "out_dir": "data/benchmark",
+    "tolerance": 0.005,
+    "per_company": {
+      "lookup_per_year": 3,
+      "change": 2,
+      "growth": 2,
+      "margin": 2,
+      "free_cash_flow": 1,
+      "multi_year": 1,
+      "cross_company": 1,
+      "unanswerable": 1
+    },
+    "unanswerable_outside_companies": [
+      "Oracle",
+      "Salesforce",
+      "IBM"
+    ],
+    "metrics": {
+      "revenue": {
+        "phrase": "total revenue",
+        "concepts": [
+          "Revenues",
+          "RevenueFromContractWithCustomerExcludingAssessedTax",
+          "SalesRevenueNet"
+        ],
+        "statement": "income_statement",
+        "period": "duration",
+        "unit": "USD",
+        "label": "^(total\\s+)?(net\\s+)?(revenues?|sales)\\b"
+      },
+      "gross_profit": {
+        "phrase": "gross profit",
+        "concepts": [
+          "GrossProfit"
+        ],
+        "statement": "income_statement",
+        "period": "duration",
+        "unit": "USD",
+        "label": "^gross\\s+(profit|margin)\\b"
+      },
+      "operating_income": {
+        "phrase": "operating income",
+        "concepts": [
+          "OperatingIncomeLoss"
+        ],
+        "statement": "income_statement",
+        "period": "duration",
+        "unit": "USD",
+        "label": "^(total\\s+)?operating\\s+income\\b|^income\\s+from\\s+operations\\b"
+      },
+      "net_income": {
+        "phrase": "net income",
+        "concepts": [
+          "NetIncomeLoss",
+          "ProfitLoss"
+        ],
+        "statement": "income_statement",
+        "period": "duration",
+        "unit": "USD",
+        "label": "^net\\s+income\\b"
+      },
+      "research_and_development": {
+        "phrase": "research and development expense",
+        "concepts": [
+          "ResearchAndDevelopmentExpense",
+          "ResearchAndDevelopmentExpenseExcludingAcquiredInProcessCost"
+        ],
+        "statement": "income_statement",
+        "period": "duration",
+        "unit": "USD",
+        "label": "^research\\s+and\\s+development\\b"
+      },
+      "diluted_eps": {
+        "phrase": "diluted earnings per share",
+        "concepts": [
+          "EarningsPerShareDiluted"
+        ],
+        "statement": "income_statement",
+        "period": "duration",
+        "unit": "USD/shares",
+        "label": "^diluted\\b|per\\s+share.*diluted"
+      },
+      "total_assets": {
+        "phrase": "total assets",
+        "concepts": [
+          "Assets"
+        ],
+        "statement": "balance_sheet",
+        "period": "instant",
+        "unit": "USD",
+        "label": "^total\\s+assets\\b"
+      },
+      "total_liabilities": {
+        "phrase": "total liabilities",
+        "concepts": [
+          "Liabilities"
+        ],
+        "statement": "balance_sheet",
+        "period": "instant",
+        "unit": "USD",
+        "label": "^total\\s+liabilities$"
+      },
+      "stockholders_equity": {
+        "phrase": "total stockholders' equity",
+        "concepts": [
+          "StockholdersEquity",
+          "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
+        ],
+        "statement": "balance_sheet",
+        "period": "instant",
+        "unit": "USD",
+        "label": "^total\\s+(stockholders|shareholders)['’]?\\s+equity\\b"
+      },
+      "cash_and_equivalents": {
+        "phrase": "cash and cash equivalents",
+        "concepts": [
+          "CashAndCashEquivalentsAtCarryingValue"
+        ],
+        "statement": "balance_sheet",
+        "period": "instant",
+        "unit": "USD",
+        "label": "^cash\\s+and\\s+cash\\s+equivalents\\b"
+      },
+      "operating_cash_flow": {
+        "phrase": "net cash provided by operating activities",
+        "concepts": [
+          "NetCashProvidedByUsedInOperatingActivities"
+        ],
+        "statement": "cash_flow",
+        "period": "duration",
+        "unit": "USD",
+        "label": "^net\\s+cash\\s+(provided\\s+by|from)\\s+operati|^net\\s+cash\\s+from\\s+operations"
+      },
+      "capital_expenditures": {
+        "phrase": "capital expenditures (purchases of property and equipment)",
+        "concepts": [
+          "PaymentsToAcquirePropertyPlantAndEquipment",
+          "PaymentsToAcquireProductiveAssets"
+        ],
+        "statement": "cash_flow",
+        "period": "duration",
+        "unit": "USD",
+        "label": "(additions\\s+to|purchases?\\s+(of|related\\s+to))\\s+property|capital\\s+expenditures"
+      }
+    },
+    "margins": {
+      "gross_margin": {
+        "phrase": "gross margin",
+        "numerator": "gross_profit",
+        "denominator": "revenue"
+      },
+      "operating_margin": {
+        "phrase": "operating margin",
+        "numerator": "operating_income",
+        "denominator": "revenue"
+      },
+      "net_margin": {
+        "phrase": "net profit margin",
+        "numerator": "net_income",
+        "denominator": "revenue"
+      }
+    },
+    "use": {
+      "change": [
+        "revenue",
+        "net_income",
+        "operating_income",
+        "total_assets",
+        "operating_cash_flow"
+      ],
+      "growth": [
+        "revenue",
+        "net_income",
+        "operating_income",
+        "research_and_development"
+      ],
+      "multi_year": [
+        "revenue",
+        "net_income",
+        "operating_cash_flow"
+      ],
+      "cross_company": [
+        "revenue",
+        "net_income",
+        "operating_income"
+      ]
+    },
+    "pilot": {
+      "ticker": "MSFT"
+    }
+  },
+  "chunks_dataset_info_sha256": "c62e0b2435674305e35cab562a1b9caf6f36582a018514d18836e01f46c9f765",
+  "chunk_sets": [
+    "naive",
+    "table_aware_csv",
+    "table_aware_flat",
+    "table_aware_json",
+    "table_aware_markdown",
+    "table_aware_sentence"
+  ],
+  "counts": {
+    "questions": 197,
+    "by_split": {
+      "pilot": 4,
+      "main": 193
+    },
+    "by_type": {
+      "lookup": 92,
+      "growth": 21,
+      "unanswerable": 14,
+      "change": 20,
+      "margin": 20,
+      "free_cash_flow": 10,
+      "multi_year": 10,
+      "cross_company": 10
+    },
+    "by_ticker": {
+      "MSFT": 24,
+      "NVDA": 20,
+      "AAPL": 20,
+      "GOOGL": 20,
+      "AMZN": 20,
+      "META": 20,
+      "AMD": 20,
+      "INTC": 20,
+      "AVGO": 20,
+      "TSLA": 20
+    },
+    "answerable": 183,
+    "evidence": 187
+  },
+  "evidence_without_chunks": [],
+  "skipped_facts": [
+    "AMZN FY2024 gross_profit: ไม่เจอใน XBRL",
+    "AMZN FY2024 research_and_development: ไม่เจอใน XBRL",
+    "AMZN FY2024 total_liabilities: ไม่เจอใน XBRL",
+    "GOOGL FY2025 gross_profit: ไม่เจอใน XBRL",
+    "INTC FY2025 total_liabilities: ไม่เจอใน XBRL",
+    "META FY2023 gross_profit: ไม่เจอใน XBRL"
+  ]
+}
