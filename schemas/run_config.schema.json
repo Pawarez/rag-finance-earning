@@ -1,0 +1,170 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rag-finance-earning/schemas/run_config/0.2.0",
+  "title": "Experiment run config",
+  "description": "[ร่าง: ฮีโร่เสนอ รอเจยืนยัน] experiments/{run_id}/config.json (เจ -> ฮีโร่) อธิบายการตั้งค่าของรอบทดลองหนึ่งรอบ ใช้คู่กับ predictions.jsonl ในโฟลเดอร์เดียวกัน",
+  "x-version": "0.2.0",
+  "x-status": "draft",
+  "type": "object",
+  "required": [
+    "run_id",
+    "experiment",
+    "chunk_set",
+    "retriever",
+    "top_k",
+    "metadata_filter",
+    "benchmark_split"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_-]+$",
+      "description": "ตรงกับชื่อโฟลเดอร์ experiments/{run_id}"
+    },
+    "experiment": {
+      "type": "string",
+      "enum": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "E1",
+        "E2",
+        "E3",
+        "lab01"
+      ],
+      "description": "A SLM only | B Full table | C Naive RAG | D Hybrid + naive (ฐาน) | E1 เก็บหัวตาราง | E2 กรองปี | E3 ทั้งสองอย่าง | E = ชื่อเดิมของ E3"
+    },
+    "chunk_set": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "naive",
+        "table_aware_markdown",
+        "table_aware_sentence",
+        "table_aware_json",
+        "table_aware_csv",
+        "table_aware_flat",
+        null
+      ],
+      "description": "null สำหรับชุด A/B ที่ไม่ได้ค้น"
+    },
+    "retriever": {
+      "type": "string",
+      "enum": [
+        "none",
+        "dense",
+        "bm25",
+        "hybrid_rrf"
+      ]
+    },
+    "embedding_model": {
+      "type": "string",
+      "examples": [
+        "sentence-transformers/all-MiniLM-L6-v2"
+      ]
+    },
+    "top_k": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "ไม่ใช้งบ token: จำนวน chunk ที่ใส่ใน context | ใช้งบ token: จำนวนอันดับที่ดึงมาให้เลือกเติม เช่น 50"
+    },
+    "metadata_filter": {
+      "type": "boolean",
+      "description": "มีการกรองด้วย metadata ก่อนค้นหรือไม่ (true ถ้า filter_ticker หรือ filter_year เป็น true)"
+    },
+    "filter_ticker": {
+      "type": "boolean",
+      "description": "กรองบริษัทหรือไม่ ต้องเหมือนกันทุกชุดที่นำมาเทียบ"
+    },
+    "filter_year": {
+      "type": "boolean",
+      "description": "กรองปีด้วย fy_YYYY หรือไม่ (E2, E3 = true) แกะปีจากข้อความคำถามเท่านั้น"
+    },
+    "context_token_budget": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "เพดาน token ของ context ต่อคำถาม null หรือไม่ใส่ = ไม่คุมงบ ถ้าใส่ ทุกข้อใน predictions ต้องมี context_chunks และ context_tokens"
+    },
+    "budget_tokenizer": {
+      "type": "string",
+      "description": "tokenizer ที่ใช้นับงบ ต้องตรงกับ LLM ที่ใช้จริง",
+      "examples": [
+        "Qwen/Qwen2.5-1.5B-Instruct"
+      ]
+    },
+    "llm_model": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "examples": [
+        "qwen2.5:1.5b-instruct"
+      ]
+    },
+    "benchmark_split": {
+      "type": "string",
+      "enum": [
+        "all",
+        "pilot",
+        "main"
+      ]
+    },
+    "chunks_dataset_sha256": {
+      "type": "string",
+      "description": "sha256 ของชุด chunk ที่ใช้ คัดลอกจากใน data/processed/dataset_info.json (ห้ามใช้ sha256 ของตัวไฟล์ dataset_info.json เพราะเปลี่ยนทุกครั้งที่รัน)"
+    },
+    "benchmark_sha256": {
+      "type": "string",
+      "description": "sha256 ของ data/benchmark/questions.jsonl"
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "if": {
+    "required": [
+      "context_token_budget"
+    ],
+    "properties": {
+      "context_token_budget": {
+        "type": "integer"
+      }
+    }
+  },
+  "then": {
+    "required": [
+      "budget_tokenizer",
+      "filter_ticker",
+      "filter_year"
+    ]
+  },
+  "examples": [
+    {
+      "run_id": "e3_header_year_b1200",
+      "experiment": "E3",
+      "chunk_set": "table_aware_markdown",
+      "retriever": "hybrid_rrf",
+      "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+      "top_k": 50,
+      "metadata_filter": true,
+      "filter_ticker": false,
+      "filter_year": true,
+      "context_token_budget": 1200,
+      "budget_tokenizer": "Qwen/Qwen2.5-1.5B-Instruct",
+      "llm_model": "qwen2.5:1.5b-instruct",
+      "benchmark_split": "all"
+    }
+  ]
+}

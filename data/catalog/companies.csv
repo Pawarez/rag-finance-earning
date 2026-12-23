@@ -1,0 +1,11 @@
+ticker,company,short_name,cik,sector,industry,phase
+MSFT,Microsoft Corporation,Microsoft,0000789019,Information Technology,Software,1
+NVDA,NVIDIA Corporation,NVIDIA,0001045810,Information Technology,Semiconductor,1
+AAPL,Apple Inc.,Apple,0000320193,Information Technology,Technology,2
+GOOGL,Alphabet Inc.,Alphabet,0001652044,Communication Services,Internet,2
+AMZN,"Amazon.com, Inc.",Amazon,0001018724,Consumer Discretionary,E-commerce,2
+META,"Meta Platforms, Inc.",Meta,0001326801,Communication Services,Social Media,2
+AMD,"Advanced Micro Devices, Inc.",AMD,0000002488,Information Technology,Semiconductor,2
+INTC,Intel Corporation,Intel,0000050863,Information Technology,Semiconductor,2
+AVGO,Broadcom Inc.,Broadcom,0001730168,Information Technology,Semiconductor,2
+TSLA,"Tesla, Inc.",Tesla,0001318605,Consumer Discretionary,Automotive,2

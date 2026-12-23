@@ -1,0 +1,247 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://rag-finance-earning/schemas/benchmark_gold/1.0.0",
+  "title": "Benchmark gold answer",
+  "description": "หนึ่งบรรทัดใน data/benchmark/gold.jsonl คู่กับ questions.jsonl ด้วย question_id ห้ามนำเข้า prompt หรือ context ของ LLM ใช้ตอนให้คะแนนเท่านั้น",
+  "x-version": "1.0.0",
+  "type": "object",
+  "required": [
+    "question_id",
+    "split",
+    "question_type",
+    "answerable",
+    "answer_type",
+    "expected_answer",
+    "expected_value",
+    "expected_values",
+    "unit",
+    "tolerance",
+    "fiscal_years",
+    "tickers",
+    "metric",
+    "calculation",
+    "evidence_ids"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "question_id": {
+      "type": "string",
+      "pattern": "^q-[a-z0-9_-]+$"
+    },
+    "split": {
+      "type": "string",
+      "enum": [
+        "pilot",
+        "main"
+      ],
+      "description": "pilot = 4 ข้อนำร่องสำหรับทดสอบ end-to-end"
+    },
+    "question_type": {
+      "type": "string",
+      "enum": [
+        "lookup",
+        "change",
+        "growth",
+        "margin",
+        "free_cash_flow",
+        "multi_year",
+        "cross_company",
+        "unanswerable"
+      ],
+      "description": "lookup ค่าตรง | change ผลต่างสองปี | growth % เติบโต | margin อัตราส่วนต่อรายได้ | free_cash_flow OCF - capex | multi_year ค่าครบทุกปี | cross_company เทียบสองบริษัท | unanswerable ไม่มีข้อมูล"
+    },
+    "answerable": {
+      "type": "boolean",
+      "description": "false = คำตอบที่ถูกคือปฏิเสธ (ไม่มีข้อมูลในเอกสาร)"
+    },
+    "answer_type": {
+      "type": "string",
+      "enum": [
+        "number",
+        "percent",
+        "number_list",
+        "entity",
+        "refusal"
+      ]
+    },
+    "expected_answer": {
+      "type": "string",
+      "description": "คำตอบอ้างอิงสำหรับคนอ่าน เช่น '$245,122 million', '15.67%'"
+    },
+    "expected_value": {
+      "type": [
+        "number",
+        "null"
+      ],
+      "description": "ค่าที่ใช้ให้คะแนนอัตโนมัติ ในหน่วย unit (number/percent เท่านั้น)"
+    },
+    "expected_values": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "number"
+      },
+      "description": "ค่าย่อย: multi_year = {ปี: ค่า}, cross_company = {ticker: ค่า}, change/growth = {ปี: ค่า}, margin/fcf = {metric: ค่า}"
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "enum": [
+        "USD millions",
+        "USD per share",
+        "percent",
+        null
+      ]
+    },
+    "tolerance": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "required": [
+        "type",
+        "value"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "const": "relative"
+        },
+        "value": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "0.005 = คลาดได้ ±0.5%"
+        }
+      }
+    },
+    "fiscal_years": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "description": "ปีงบที่คำถามต้องใช้ (ใช้วัด AllYears@k)"
+    },
+    "tickers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Z.]{1,6}$"
+      },
+      "description": "ว่างได้ถ้าถามถึงบริษัทที่ไม่อยู่ในชุดข้อมูล"
+    },
+    "metric": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "ชื่อ metric ตาม configs/benchmark.yaml (metrics หรือ margins) หรือ free_cash_flow"
+    },
+    "calculation": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "สูตรที่ใช้คำนวณเฉลย (อ่านอย่างเดียว)"
+    },
+    "evidence_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^ev-[a-z0-9]+-fy[0-9]{4}-[a-z_]+$"
+      },
+      "uniqueItems": true,
+      "description": "หลักฐานที่ต้องใช้ตอบ อ้างถึง evidence.jsonl"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "answerable": {
+            "const": false
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "answer_type": {
+            "const": "refusal"
+          },
+          "question_type": {
+            "const": "unanswerable"
+          },
+          "evidence_ids": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "evidence_ids": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "answer_type": {
+            "enum": [
+              "number",
+              "percent"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "expected_value": {
+            "type": "number"
+          },
+          "tolerance": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  ],
+  "examples": [
+    {
+      "question_id": "q-pilot-03",
+      "split": "pilot",
+      "question_type": "growth",
+      "answerable": true,
+      "answer_type": "percent",
+      "expected_answer": "15.67%",
+      "expected_value": 15.67,
+      "expected_values": {
+        "2023": 211915.0,
+        "2024": 245122.0
+      },
+      "unit": "percent",
+      "tolerance": {
+        "type": "relative",
+        "value": 0.005
+      },
+      "fiscal_years": [
+        2023,
+        2024
+      ],
+      "tickers": [
+        "MSFT"
+      ],
+      "metric": "revenue",
+      "calculation": "(revenue[FY2024] / revenue[FY2023] - 1) * 100",
+      "evidence_ids": [
+        "ev-msft-fy2023-revenue",
+        "ev-msft-fy2024-revenue"
+      ]
+    }
+  ],
+  "x-status": "stable"
+}

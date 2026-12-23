@@ -1,11 +1,11 @@
-# Local environment and credentials
+# ===== ข้อมูลลับและค่าเฉพาะเครื่อง =====
 .env
 .env.*
 !.env.example
 !.env.*.example
 /.aws/
 
-# Python environments and generated files
+# ===== Python =====
 .venv/
 venv/
 __pycache__/
@@ -13,8 +13,44 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.ipynb_checkpoints/
 
-# Local development tools
+# ===== เครื่องมือและระบบปฏิบัติการ =====
 /.agents/
 /.codex/
+/.claude/settings.local.json
+.vscode/
+.idea/
 .DS_Store
+Thumbs.db
+desktop.ini
+# ไฟล์ชั่วคราวของ Word/Excel ตอนเปิดค้างไว้
+~$*
+
+# ===== ข้อมูล (ไฟล์ใหญ่หรือสร้างใหม่ได้) =====
+# ที่ต้องอยู่ใน git: data/catalog/ data/benchmark/ data/samples/
+# 10-K และ XBRL จาก SEC -> scripts/download_10k.py
+/data/raw/
+/data/raw_xbrl/
+# ผลลัพธ์ของ ingestion -> python -m src.ingestion.run
+/data/interim/
+/data/processed/
+# สำเนาสำรองก่อนแก้ข้อมูล เช่น data/_backup_before_unit_fix/
+/data/_backup*/
+
+# ===== ดัชนีและโมเดล =====
+# ChromaDB สร้างใหม่ได้จาก data/processed/
+chroma/
+chroma_db/
+.chroma/
+chroma.sqlite3
+# น้ำหนักโมเดล (Qwen, MiniLM)
+*.gguf
+*.safetensors
+
+# ===== ไฟล์ส่งต่อและ log =====
+# zip ของ data/processed/ ที่ส่งให้เจ
+*.zip
+*.log
+
+# หมายเหตุ: experiments/ ไม่ถูกกัน เพราะ config.json, predictions.jsonl และคะแนนต้องอยู่ใน git

@@ -1,0 +1,43 @@
+# ค่าตั้งของ ingestion pipeline (python -m src.ingestion.run)
+paths:
+  manifest: data/catalog/manifest.jsonl
+  companies: data/catalog/companies.csv
+  raw_xbrl: data/raw_xbrl
+  interim: data/interim
+  processed: data/processed
+
+# เลือก Item ที่จะนำไปทำ chunk (parser แบ่งทุก Item เสมอ ตรงนี้แค่เลือก)
+# ลำดับที่จะเพิ่มต่อไป: item_7, item_1a, item_1
+sections:
+  include: [item_8]
+  # ถ้า Item หลักมีตารางน้อยกว่า min_tables ให้ดึง Item สำรองมาด้วย
+  # (NVIDIA: Item 8 มีแค่ประโยคอ้างอิง งบจริงอยู่ใน Item 15)
+  fallback:
+    item_8: {use: item_15, min_tables: 3}
+  # ตัด section ทิ้งตั้งแต่บรรทัดที่ตรง regex (ไม่สนตัวพิมพ์) เช่น รายชื่อเอกสารแนบท้าย Item 15
+  stop_patterns:
+    item_15: "^exhibit index$"
+  # บริษัทที่ไม่มีหัวข้อ "Item X." ในเนื้อหา (ใช้ตาราง Form 10-K Cross-Reference Index แทน)
+  # กำหนดหัวข้อเริ่ม/จบของ section เอง (regex, ไม่สนตัวพิมพ์)
+  overrides:
+    INTC:
+      item_8: {start: '^Financial Statements and Supplemental Details$', end: '^Key Terms$'}
+
+clean:
+  header_footer_window: 3   # ดู block แรก/สุดท้ายกี่ชิ้นของแต่ละหน้า เพื่อหา header/footer
+  header_footer_max_len: 120
+  header_footer_min_repeat: 3
+
+chunking:
+  max_seq_tokens: 256       # เพดานของ all-MiniLM-L6-v2 (รวม [CLS] [SEP])
+  naive:
+    window: 200
+    overlap: 30
+  table_aware:
+    text_max_tokens: 200    # ก้อนข้อความ ตัดตามย่อหน้า ไม่เกินเท่านี้
+    table_max_tokens: 250   # ก้อนตาราง (รวมหัวตารางที่ใส่ซ้ำ)
+    short_text_max_tokens: 15  # ข้อความสั้นไม่เกินนี้ (รวม [CLS] [SEP]): ซ้ำกับหัวตารางถัดไป = ตัดทิ้ง, เป็นหัวข้อ = รวมกับย่อหน้า
+    text_prefix: false      # ใส่บรรทัดบริบท (บริษัท/ปี/Item) หน้า chunk ข้อความหรือไม่
+    default_format: markdown
+    # รูปแบบตารางที่จะสร้างไฟล์แยก สำหรับทดลองเปรียบเทียบ
+    formats: [markdown, sentence, json, csv, flat]
