@@ -1,0 +1,9 @@
+# Local dependencies, model downloads, generated databases and results
+.venv/
+.cache/
+models/
+storage/chroma/*
+!storage/chroma/.gitkeep
+experiments/*/results/
+experiments/*/runs/
+requirements.lock.txt

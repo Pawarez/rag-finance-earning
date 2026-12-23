@@ -1,0 +1,13 @@
+{"question_id": "MOCK_Q001", "question": "What was Microsoft’s total revenue in FY2024?", "category": "direct", "synthetic": true}
+{"question_id": "MOCK_Q002", "question": "What was Microsoft’s operating income in FY2023?", "category": "direct", "synthetic": true}
+{"question_id": "MOCK_Q003", "question": "How much cash did Microsoft generate from its core operations in FY2024?", "category": "paraphrase", "synthetic": true}
+{"question_id": "MOCK_Q004", "question": "What was Microsoft’s bottom-line profit in FY2023?", "category": "paraphrase", "synthetic": true}
+{"question_id": "MOCK_Q005", "question": "By how many USD millions did Microsoft’s total revenue increase between FY2023 and FY2024?", "category": "multi_year", "synthetic": true}
+{"question_id": "MOCK_Q006", "question": "What was the percentage growth in Microsoft’s revenue from FY2023 to FY2024?", "category": "multi_year", "synthetic": true}
+{"question_id": "MOCK_Q007", "question": "What was Microsoft’s operating profit margin (operating income divided by revenue) in FY2024, as a percentage?", "category": "multi_evidence", "synthetic": true}
+{"question_id": "MOCK_Q008", "question": "How much was Microsoft’s gross profit (revenue minus cost of revenue) in FY2024, in USD millions?", "category": "multi_evidence", "synthetic": true}
+{"question_id": "MOCK_Q009", "question": "How much cash and cash equivalents did Microsoft hold at the end of FY2024?", "category": "direct", "synthetic": true}
+{"question_id": "MOCK_Q010", "question": "What was Microsoft’s deferred revenue at the end of FY2024?", "category": "direct", "synthetic": true}
+{"question_id": "MOCK_Q011", "question": "What was Microsoft’s diluted earnings per share in FY2024?", "category": "unanswerable", "synthetic": true}
+{"question_id": "MOCK_Q012", "question": "What was NVIDIA’s FY2024 total revenue?", "category": "unanswerable", "synthetic": true}
+{"question_id": "MOCK_Q013", "question": "What was Microsoft’s total revenue in FY2025?", "category": "unanswerable", "synthetic": true}

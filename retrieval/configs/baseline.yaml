@@ -1,0 +1,31 @@
+# Paths are relative to the retrieval/ project root.
+data:
+  chunks: data/mock/chunks.jsonl
+  questions: data/benchmark/questions.jsonl
+  ground_truth: data/benchmark/ground_truth.jsonl
+  dataset_kind: synthetic
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  device: cpu
+  batch_size: 16
+  normalize_embeddings: true
+index:
+  path: storage/chroma
+  collection: mock_msft_2024
+  distance: cosine
+retrieval:
+  method: dense
+  top_k: 5
+context:
+  # Proposed budget for Stage 07; measure against the Qwen tokenizer then.
+  max_evidence_tokens: 2048
+generation:
+  model: qwen3.5:2b-q4_K_M
+  host: http://127.0.0.1:11434
+  temperature: 0
+  think: false
+  context_window: 4096
+  max_output_tokens: 512
+  timeout_seconds: 180
+evaluation:
+  output_dir: experiments/baseline/results

@@ -1,0 +1,14 @@
+{"question_id":"stage03_q01","query":"What was Microsoft's total revenue in FY2025?","category":"direct","relevant_chunk_ids":["mock_stage03_msft_fy2025_total_revenue"]}
+{"question_id":"stage03_q02","query":"How much did Apple pay in cash dividends in FY2025?","category":"direct","relevant_chunk_ids":["mock_stage03_aapl_fy2025_cash_dividends"]}
+{"question_id":"stage03_q03","query":"How much profit did Microsoft earn from its core operations in FY2024?","category":"paraphrase","relevant_chunk_ids":["mock_stage03_msft_fy2025_operating_income","mock_stage03_msft_fy2024_operating_income"]}
+{"question_id":"stage03_q04","query":"What were Apple's bottom-line earnings after taxes in FY2024?","category":"paraphrase","relevant_chunk_ids":["mock_stage03_aapl_fy2025_net_income","mock_stage03_aapl_fy2024_net_income"]}
+{"question_id":"stage03_q05","query":"What was Microsoft's total revenue in FY2022?","category":"fiscal_year","relevant_chunk_ids":["mock_stage03_msft_fy2023_total_revenue"]}
+{"question_id":"stage03_q06","query":"What was NVIDIA's total revenue in FY2023?","category":"fiscal_year","relevant_chunk_ids":["mock_stage03_nvda_fy2023_total_revenue","mock_stage03_nvda_fy2025_total_revenue"]}
+{"question_id":"stage03_q07","query":"What was NVIDIA Corporation's total revenue in FY2025?","category":"company","relevant_chunk_ids":["mock_stage03_nvda_fy2025_total_revenue"]}
+{"question_id":"stage03_q08","query":"What was Apple Inc.'s operating income in FY2025?","category":"company","relevant_chunk_ids":["mock_stage03_aapl_fy2025_operating_income"]}
+{"question_id":"stage03_q09","query":"How much cash did NVIDIA distribute to shareholders as dividends in FY2024, in USD billions?","category":"financial_metric","relevant_chunk_ids":["mock_stage03_nvda_fy2025_cash_dividends","mock_stage03_nvda_fy2024_cash_dividends"]}
+{"question_id":"stage03_q10","query":"What was Microsoft's net income in FY2025?","category":"financial_metric","relevant_chunk_ids":["mock_stage03_msft_fy2025_net_income"]}
+{"question_id":"stage03_q11","query":"What was Apple's total revenue in FY2022 and FY2025?","category":"multi_year","relevant_chunk_ids":["mock_stage03_aapl_fy2023_total_revenue","mock_stage03_aapl_fy2025_total_revenue"]}
+{"question_id":"stage03_q12","query":"How did NVIDIA's operating income change from FY2023 through FY2025?","category":"multi_year","relevant_chunk_ids":["mock_stage03_nvda_fy2025_operating_income"]}
+{"question_id":"stage03_q13","query":"What was NVIDIA's total revenue in FY2026?","category":"unanswerable","relevant_chunk_ids":[]}
+{"question_id":"stage03_q14","query":"What was Microsoft's gross profit in FY2024?","category":"unanswerable","relevant_chunk_ids":[]}
