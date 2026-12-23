@@ -69,6 +69,8 @@ retrieval/
 └── docs/{architecture,learning_roadmap,experiments}.md
 ```
 
+> **23 ธ.ค. 2026:** `src/` ในโฟลเดอร์นี้เป็นโครงเปล่าและถูกลบแล้ว โค้ดที่ใช้จริงอยู่ใน `src/` ที่ root ของ repo ดู [integration_notes.md](../docs/integration_notes.md)
+
 เพิ่ม `__init__.py` ในแต่ละ Python package เพื่อให้ import เข้าใจง่าย, `.gitkeep` สำหรับ directory ที่ยังว่าง และ README ขนาดสั้นสำหรับสัญญาข้อมูลกับแบบฝึกหัดการทดสอบ `storage/chroma/`, model cache และ experimental results เป็นไฟล์ local ที่ Git จะ ignore
 
 ## Installation (Ubuntu/WSL)

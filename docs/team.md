@@ -17,10 +17,10 @@
 | Document Processing (parse, แบ่ง Item, clean, table normalize) | ฮีโร่ | `src/ingestion/` |
 | Chunking: naive (ชุด C) + table-aware (ชุด E) | ฮีโร่ | `src/ingestion/chunker.py`, `data/processed/chunks_{chunk_set}.jsonl` |
 | JSONL: chunk_id / text / metadata + validate | ฮีโร่ | `src/ingestion/validate.py`, `schemas/chunk.schema.json` |
-| Embedding (all-MiniLM-L6-v2, 384 มิติ) + ChromaDB | เจ | `src/indexing/` (ยังไม่มี) |
+| Embedding (all-MiniLM-L6-v2, 384 มิติ) + ChromaDB | เจ | `src/indexing/` |
 | BM25 + RRF (ชุด D) | เจ | `src/retrieval/` |
 | Semantic Search + metadata filter + Top-K | เจ | `src/retrieval/` |
-| Context Preparation + Qwen (ตอบพร้อมรหัสอ้างอิง เช่น [E1, E2]) + CLI | เจ | `src/generation/` |
+| Context Preparation + Qwen (ตอบพร้อมรหัสอ้างอิง เช่น [E1, E2]) + CLI | เจ | `src/generation/`, `src/pipeline.py` |
 | ชุดคำถาม + เฉลย (benchmark) | ฮีโร่ | `src/benchmark/build.py`, `data/benchmark/` |
 | Retrieval metrics: Recall@5, Precision@5, MRR, ครบทุกปีไหม | ฮีโร่ | `src/evaluation/retrieval_metrics.py` |
 | Generation metrics + เวลา/token | เจ | `src/evaluation/generation_metrics.py`, `src/evaluation/performance.py` |
@@ -73,4 +73,5 @@
 - ข้อมูล: 10 บริษัท 30 เล่ม, 197 คำถาม (ตอบได้ 183), chunks naive 4,602 / table_aware_markdown 6,407
 - รอเจ: ตรวจและยืนยัน schema ฝั่งเจ (run_config, prediction ร่าง 0.2.0 เพิ่ม field เรื่องงบ token) และข้อเสนอการทดลอง
 - ชุด table_aware สร้างใหม่แล้ว (แก้หน่วยในหัวตาราง) รหัส chunk เลื่อน ถ้าเคยสร้างดัชนีไว้ต้องสร้างใหม่ ส่วน naive เหมือนเดิม
+- รวมกับโค้ดเจแล้วบน branch `dev` ดู [integration_notes.md](integration_notes.md)
 - ถัดไป: error analysis ร่วมกับเจ (Item 7 และคำถามเชิงข้อความพักไว้ก่อน)

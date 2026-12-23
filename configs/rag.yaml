@@ -1,0 +1,28 @@
+# ตั้งค่า RAG (ปรับจาก retrieval/configs/baseline.yaml ของเจ) path ทุกอันนับจาก root ของ repo
+data:
+  chunks: data/processed/chunks_{chunk_set}.jsonl
+  default_chunk_set: naive
+  questions: data/benchmark/questions.jsonl   # มีแค่คำถาม ห้ามชี้ไปที่ gold.jsonl
+embedding:
+  model: sentence-transformers/all-MiniLM-L6-v2
+  index_device: auto      # ตอนสร้างดัชนี: ใช้ GPU ถ้ามี
+  query_device: cpu       # ตอนค้น: ใช้ CPU เก็บ GPU ไว้ให้ Qwen
+  batch_size: 64
+  company_prefix: true    # เติม "ชื่อบริษัท (ticker)" ตอนทำเวกเตอร์ ต้องเหมือนกันทุกชุดทดลอง (ไม่แก้ข้อความใน chunk)
+index:
+  path: data/index/chroma # 1 collection ต่อ 1 chunk_set (ไม่เข้า git)
+retrieval:
+  method: dense
+  top_k: 50               # จำนวนอันดับที่ดึงมาให้เลือกเติม ไม่ใช่จำนวนชิ้นใน prompt
+context:
+  max_evidence_tokens: 2048   # งบของเจ
+  tokenizer: Qwen/Qwen3.5-2B  # ต้องตรงกับ generation.model
+generation:
+  model: qwen3.5:2b-q4_K_M
+  host: http://127.0.0.1:11434
+  temperature: 0
+  think: false
+  context_window: 4096
+  max_output_tokens: 512
+  timeout_seconds: 180
+runs_dir: experiments

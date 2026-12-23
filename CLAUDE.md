@@ -1,7 +1,7 @@
 # Financial RAG with Small Language Models (Senior Project)
 
 ไฟล์นี้สรุปบริบทของ project ให้ Claude Code อ่านอัตโนมัติทุกครั้งที่เปิด session ในโฟลเดอร์นี้
-รายละเอียดแผนเต็มอยู่ที่ `docs/plan.md` · คู่มืออธิบายงานฮีโร่ทีละขั้น `docs/hero_guide.md` · การแบ่งงานใน `docs/team.md` · รูปแบบไฟล์ส่งต่อใน `docs/data_contract.md` + `schemas/`
+รายละเอียดแผนเต็มอยู่ที่ `docs/plan.md` · คู่มืออธิบายงานฮีโร่ทีละขั้น `docs/hero_guide.md` · การแบ่งงานใน `docs/team.md` · รูปแบบไฟล์ส่งต่อใน `docs/data_contract.md` + `schemas/` · การรวมโค้ดกับเจ `docs/integration_notes.md`
 
 ## สื่อสาร
 - ตอบและเขียนคอมเมนต์ในโค้ดเป็นภาษาไทย ให้อธิบายชัดว่าโค้ดแต่ละส่วนทำอะไร
@@ -34,12 +34,14 @@ SEC 10-K -> Document Processing -> Table-aware Chunking -> JSONL (chunk_id, text
   - table_aware: ข้อความตัดตามย่อหน้า, ตารางใส่ชื่องบ+หน่วย+หัวปีซ้ำทุกชิ้น ไม่ตัดกลางแถว (ยกเว้นแถวเดียวที่ยาวเกินชิ้น)
   - หัวตารางแสดงหน่วยเต็มตามต้นฉบับ (`unit_label`) ส่วน metadata `unit` เป็นแบบสั้น เช่น `USD millions`
   - ห้ามแก้วิธีตัดของ naive และคง `text_prefix: false` ไม่งั้นแยกผลการทดลองไม่ออก
+  - ชื่อบริษัทเติมตอนทำเวกเตอร์เท่านั้น (`embedding.company_prefix` ใน configs/rag.yaml) เหมือนกันทุกชุด ห้ามเติมปี
   - ทุก chunk ต้อง < 256 tokens (MiniLM ตัดส่วนเกินทิ้งเงียบ ๆ)
 - chunk_id คงที่ รันซ้ำได้ค่าเดิม เช่น `msft-10k-fy2026::item_8::table::0042`
 - Metadata ต้องแบนก่อนเข้า ChromaDB (ไม่รับ list) เช่น `fy_2024: true`
 - Scope: เฟส 1 MSFT+NVDA, เฟส 2 Big Tech/Semis 10 บริษัท x 3 ปี (รายชื่อใน data/catalog/companies.csv), เฟส 3 บริษัทนอกกลุ่ม 2-3 บริษัท
 - ไฟล์ chunk ตั้งชื่อตามชุด: `chunks_{chunk_set}.jsonl` (naive, table_aware_markdown/sentence/json/csv/flat) ชุด E หลักคือ markdown
 - schema ฝั่งฮีโร่ stable 1.0.0; schema ฝั่งเจ (run_config, prediction) เป็นร่าง 0.2.0 รอเจยืนยัน (เพิ่ม field เรื่องงบ token แบบไม่บังคับ) ห้ามเปลี่ยน schema ส่งต่อโดยไม่บอกอีกฝ่าย
+- งบ context 2,048 token และโมเดล `qwen3.5:2b-q4_K_M` ตาม config ของเจ
 
 ## Environment และคำสั่ง
 - ใช้ `.venv` ของโปรเจกต์ (torch ใน Python หลักของเครื่องโหลด fbgemm.dll ไม่ได้) ติดตั้งตาม `requirements.txt`
@@ -51,6 +53,8 @@ SEC 10-K -> Document Processing -> Table-aware Chunking -> JSONL (chunk_id, text
 .venv\Scripts\python -m src.ingestion.validate   # ตาราง (interim/blocks) เทียบ XBRL ทีละช่อง + chunk เทียบตาราง
 .venv\Scripts\python -m src.benchmark.build      # คำถาม + เฉลย + evidence map -> data/benchmark/
 .venv\Scripts\python -m src.contracts.check      # ตรวจทุกไฟล์ส่งต่อตาม schemas/ (+ --run experiments/xxx)
+.venv\Scripts\python -m src.pipeline index          # chunks -> ChromaDB (data/index/chroma)
+.venv\Scripts\python -m src.pipeline run --run-id xxx [--no-llm]   # ค้น + Qwen ครบทุกข้อ -> experiments/xxx/
 .venv\Scripts\python -m src.evaluation.retrieval_metrics --run experiments/xxx
 ```
 
@@ -69,6 +73,12 @@ src/ingestion/  parse_html, clean, sections, tables, chunker, xbrl, run, validat
 src/benchmark/  build (สร้างชุดคำถามจาก XBRL)
 src/evaluation/ retrieval_metrics
 src/contracts/  check (ตรวจไฟล์ตาม schema)
+src/indexing/   loader, embedder, vector_store (logic จากเจ)
+src/retrieval/  dense
+src/generation/ context (งบ token + ป้าย [S1]), llm (Ollama)
+src/pipeline.py index / ask / run ตั้งค่าใน configs/rag.yaml
+retrieval/      ต้นฉบับการทดลองของเจ (ใช้ mock) เก็บไว้ ห้ามแก้หรือลบ
+experiments/    ผลรอบทดลอง (อยู่ใน git)
 configs/        ingestion.yaml (เลือก Item, fallback, stop_patterns, ขนาด chunk, รูปแบบตาราง), benchmark.yaml (metric, จำนวนคำถาม)
 ```
 

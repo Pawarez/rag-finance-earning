@@ -118,6 +118,19 @@ use:
   multi_year: [revenue, net_income, operating_cash_flow]
   cross_company: [revenue, net_income, operating_income]
 
+# ข้อที่ถ้อยคำจากแม่แบบตีความได้มากกว่าหนึ่งบรรทัดในงบ จึงเขียนคำถามเองให้ชัด (เฉลยไม่เปลี่ยน)
+#   Intel, Tesla: "Net income" ในงบรวมส่วนของผู้ถือหุ้นส่วนน้อย แต่เฉลยคือส่วนของบริษัทแม่
+#   Meta: เล่ม FY2024 ปรับ capex ของ FY2023 จาก 27,266 เป็น 27,045
+#   Amazon: capex อาจหมายถึงยอดหลังหักเงินที่ได้คืนจากการขายและเงินจูงใจ (4,596) แต่เฉลยใช้ยอดซื้อเต็มจำนวน
+question_text:
+  q-intc-lookup-net_income-fy2023: "How much net income attributable to Intel (excluding non-controlling interests) did Intel report for fiscal 2023?"
+  q-intc-lookup-net_income-fy2025: "According to Intel's annual report, what was its net income (loss) attributable to Intel (excluding non-controlling interests) for FY2025?"
+  q-intc-margin-net_margin-fy2023: "What was Intel's net profit margin for FY2023, calculated as net income attributable to Intel (excluding non-controlling interests) as a percentage of total revenue?"
+  q-intc-lookup-stockholders_equity-fy2025: "How much total Intel stockholders' equity (excluding non-controlling interests) did Intel report as of the end of fiscal 2025?"
+  q-tsla-margin-net_margin-fy2025: "What was Tesla's net profit margin for FY2025, calculated as net income attributable to common stockholders as a percentage of total revenue?"
+  q-amzn-fcf-fy2023: "What was Amazon's free cash flow (operating cash flow minus purchases of property and equipment) in fiscal 2023?"
+  q-meta-fcf-fy2023: "What was Meta's free cash flow (operating cash flow minus purchases of property and equipment) in fiscal 2023, as originally reported in its fiscal 2023 10-K?"
+
 # ชุดนำร่อง 4 ข้อ (split = pilot) สำหรับทดสอบ end-to-end ก่อนรันเต็มชุด
 pilot:
   ticker: MSFT

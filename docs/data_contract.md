@@ -131,24 +131,24 @@ SEC EDGAR ──download_10k.py──> data/catalog/manifest.jsonl + data/raw/
 - naive: `clean_text[char_start:char_end] == text` เสมอ
 - table_aware: ช่วงของแถวตารางหรือย่อหน้าต้นฉบับ (ข้อความใน chunk ถูกจัดรูปใหม่ จึงไม่เท่ากันตรงตัว)
 
-**ตัวอย่างนำเข้า ChromaDB และกรอง**
+**นำเข้า ChromaDB และกรอง**
+
+สร้างดัชนีด้วย `src.pipeline` เท่านั้น อย่าทำเวกเตอร์จาก `text` ตรง ๆ เพราะต้องเติมชื่อบริษัทตอนทำเวกเตอร์ให้เหมือนกันทุกชุด ([เหตุผล](experiment_proposal.md#เติมชื่อบริษัทตอนทำเวกเตอร์))
+
+```powershell
+.venv\Scripts\python -m src.pipeline index --chunk-set table_aware_markdown
+```
+
+ตัวอย่างกรองบริษัท + ปี:
 
 ```python
-import json, chromadb
-from chromadb.utils.embedding_functions import SentenceTransformerEmbeddingFunction
+import chromadb
+from sentence_transformers import SentenceTransformer
 
-client = chromadb.PersistentClient(path="data/index/chroma")
-ef = SentenceTransformerEmbeddingFunction(model_name="sentence-transformers/all-MiniLM-L6-v2")
-cset = "table_aware_markdown"
-col = client.get_or_create_collection(cset, embedding_function=ef, metadata={"hnsw:space": "cosine"})
-rows = [json.loads(l) for l in open(f"data/processed/chunks_{cset}.jsonl", encoding="utf-8")]
-for i in range(0, len(rows), 500):
-    b = rows[i:i + 500]
-    col.upsert(ids=[r["chunk_id"] for r in b], documents=[r["text"] for r in b],
-               metadatas=[r["metadata"] for r in b])
-
-# กรองบริษัท + ปี (ชุดทดลอง E)
-col.query(query_texts=["Microsoft total revenue fiscal 2024"], n_results=5,
+model = SentenceTransformer("sentence-transformers/all-MiniLM-L6-v2")
+col = chromadb.PersistentClient(path="data/index/chroma").get_collection("table_aware_markdown", embedding_function=None)
+query = model.encode("Microsoft total revenue fiscal 2024", normalize_embeddings=True).tolist()
+col.query(query_embeddings=[query], n_results=5,
           where={"$and": [{"ticker": "MSFT"}, {"fy_2024": True}]})
 ```
 
@@ -205,12 +205,14 @@ col.query(query_texts=["Microsoft total revenue fiscal 2024"], n_results=5,
 
 - **หน่วย**: เงินเป็น `USD millions` (เท่ากับตัวเลขในตาราง), EPS เป็น `USD per share`, อัตราส่วนเป็น `percent`
 - **ความคลาดเคลื่อน**: `tolerance.value = 0.005` คือคำตอบถูกถ้า |คำตอบ − เฉลย| ≤ 0.5% ของ |เฉลย|
+- **ถ้อยคำที่เปลี่ยน (23 ธ.ค. 2026)**: 7 ข้อของ Intel, Tesla, Meta และ Amazon เขียนใหม่ให้ตีความได้ทางเดียว `question_id` และเฉลยเหมือนเดิม แต่ sha256 ของ `questions.jsonl` เปลี่ยน ต้องรันผลใหม่
 - **ที่มาของเฉลย**: ค่าเต็มจาก XBRL companyfacts ของ SEC ไม่ได้อ่านจากตาราง จึงตรวจย้อนได้
 - **`split`**: `pilot` คือ 4 ข้อนำร่องของ MSFT สำหรับทดสอบ end-to-end ส่วนที่เหลือเป็น `main`
 
 ### 4.3 `evidence.jsonl` และ `evidence_map.jsonl`
 
 - **evidence** = ตัวเลขหนึ่งค่า (บริษัท, ปีงบ, metric) พร้อมทุกตำแหน่งที่ค่านี้ปรากฏในตาราง เช่น กำไรสุทธิอยู่ทั้งในงบกำไรขาดทุน งบกำไรเบ็ดเสร็จ และงบกระแสเงินสด ทุกตำแหน่งนับเป็นหลักฐานที่ถูกต้อง
+  - ช่องหนึ่งนับเมื่อป้าย inline XBRL ตรงกับเฉลย (รายการ งวด ค่า และเป็นยอดรวมทั้งบริษัท) หรือชื่อแถวตรงกับที่ถามในคอลัมน์ของปีนั้น เลขเท่ากันอย่างเดียวไม่นับ
 - **evidence_map** = หนึ่งบรรทัดต่อ (evidence, chunk_set) บอก chunk ที่นับว่า "ค้นถูก"
   - table_aware: chunk ตารางที่มีแถวของตัวเลขนั้น (`row_start ≤ row_idx ≤ row_end`)
   - naive: chunk ที่ช่วงข้อความครอบตัวเลขนั้นทั้งตัว
@@ -241,13 +243,13 @@ col.query(query_texts=["Microsoft total revenue fiscal 2024"], n_results=5,
 
 **รอบที่คุมงบ token** ใส่ `context_token_budget` แล้วต้องมีอีก 3 field:
 ```json
-{"run_id": "e3_header_year_b1200", "experiment": "E3", "chunk_set": "table_aware_markdown", "retriever": "hybrid_rrf",
+{"run_id": "e3_header_year_b2048", "experiment": "E3", "chunk_set": "table_aware_markdown", "retriever": "hybrid_rrf",
  "top_k": 50, "metadata_filter": true, "filter_ticker": false, "filter_year": true,
- "context_token_budget": 1200, "budget_tokenizer": "Qwen/Qwen2.5-1.5B-Instruct", "benchmark_split": "all"}
+ "context_token_budget": 2048, "budget_tokenizer": "Qwen/Qwen3.5-2B", "benchmark_split": "all"}
 ```
 - `top_k` ในรอบแบบนี้คือจำนวนอันดับที่ดึงมาให้เลือกเติม ไม่ใช่จำนวนชิ้นใน prompt
 - `metadata_filter` เป็น true เมื่อกรองบริษัทหรือกรองปีอย่างน้อยหนึ่งอย่าง
-- เลขงบและรุ่นโมเดลเป็นตัวอย่าง ยังไม่ได้ตกลงกัน
+- งบ 2,048 และ Qwen 3.5 2B มาจาก config ของเจ ([`configs/rag.yaml`](../configs/rag.yaml))
 
 ### 5.2 `predictions.jsonl`: หนึ่งบรรทัดต่อหนึ่งคำถาม (ครบทุกข้อของ split ที่รัน)
 ```json

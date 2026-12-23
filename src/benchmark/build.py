@@ -30,7 +30,7 @@ import yaml
 
 from src.ingestion.run import load_companies, load_jsonl, sha256_file, write_json, write_jsonl
 from src.ingestion.sections import section_blocks
-from src.ingestion.tables import cell_span
+from src.ingestion.tables import cell_span, parse_number
 
 SCHEMA_VERSION = "1.0.0"
 REFUSAL = "Not available in the provided 10-K filings."
@@ -57,7 +57,7 @@ class Data:
         interim, processed = Path(p["interim"]), Path(p["processed"])
         self.companies = load_companies(Path(p["companies"]))
         self.docs = defaultdict(list)  # ticker -> docs เรียงตามปี
-        self.facts, self.blocks = {}, {}
+        self.facts, self.blocks, self.contexts = {}, {}, {}
         for d in sorted(load_jsonl(Path(p["manifest"])), key=lambda d: d["fiscal_year"]):
             doc_id = d["doc_id"]
             fpath = interim / "facts" / f"{doc_id}.json"
@@ -66,6 +66,8 @@ class Data:
                 continue
             self.docs[d["ticker"]].append(d)
             self.facts[doc_id] = json.loads(fpath.read_text(encoding="utf-8"))
+            self.contexts[doc_id] = json.loads(
+                (interim / "facts" / f"{doc_id}.contexts.json").read_text(encoding="utf-8"))
             sec = json.loads(spath.read_text(encoding="utf-8"))
             all_blocks = load_jsonl(interim / "blocks" / f"{doc_id}.jsonl")
             by_key = {s["key"]: s for s in sec["sections"]}
@@ -119,38 +121,53 @@ class EvidenceStore:
                     return d, f
         return None, None
 
-    def locations(self, ticker: str, fy: int, m: dict, value: float) -> list[dict]:
-        """ตำแหน่งในตารางที่แสดงค่านี้ ในคอลัมน์ของปี fy (ทุกเล่มของบริษัทนั้น)"""
+    @staticmethod
+    def tag_matches(tags: list[dict], contexts: dict, m: dict, fact: dict) -> bool:
+        """ป้าย inline XBRL ของช่องนี้คือตัวเลขเดียวกับเฉลยไหม
+        ต้องตรงครบ 4 อย่าง: รายการบัญชี, งวดเวลา, เป็นยอดรวมทั้งบริษัท (ไม่แยกส่วนงาน), ค่า (ในระดับที่พิมพ์)"""
+        for x in tags:
+            c = contexts.get(x["context"]) or {}
+            unit = 10 ** x["scale"]
+            step = 0.01 if m["unit"] == "USD/shares" else unit  # ความละเอียดที่พิมพ์
+            shown = abs(parse_number(x["text"]) or 0.0) * unit
+            if (x["concept"].split(":")[-1] in m["concepts"] and c.get("dims") == 0
+                    and (c.get("start"), c.get("end")) == (fact["start"], fact["end"])
+                    and abs(shown - abs(fact["value"])) <= 0.5 * step + 1e-9):
+                return True
+        return False
+
+    def locations(self, ticker: str, fy: int, m: dict, fact: dict) -> list[dict]:
+        """ทุกช่องในตารางที่ใช้ตอบได้ (ทุกเล่มของบริษัทนั้น) นับเมื่อเข้าเกณฑ์ข้อใดข้อหนึ่ง
+          1. ป้าย XBRL ยืนยันว่าเป็นตัวเลขเดียวกัน เช่นแถว "Total" ในตารางรายได้แยกส่วนงาน
+          2. ชื่อแถวตรงกับที่ถาม + อยู่ในคอลัมน์ของปีนั้น + ค่าเท่ากัน เช่นเงินสดปลายงวดในงบกระแสเงินสด
+        เลขเท่ากันอย่างเดียวไม่นับ เช่น "Total liabilities and equity" ไม่ใช่หลักฐานของ total assets"""
         rx = re.compile(m["label"], re.I)
-        eps = m["unit"] == "USD/shares"
+        value, eps = fact["value"], m["unit"] == "USD/shares"
         out = []
         for d in self.data.docs[ticker]:
+            contexts = self.data.contexts[d["doc_id"]]
             for b in self.data.blocks[d["doc_id"]]:
                 if b["type"] != "table":
                     continue
                 t = b["table"]
-                if str(fy) not in t["columns"]:
-                    continue
-                j = t["columns"].index(str(fy))
+                year_col = t["columns"].index(str(fy)) if str(fy) in t["columns"] else None
                 for i, r in enumerate(t["rows"]):
-                    if len(r["values"]) != len(t["columns"]) or r["values"][j] is None:
-                        continue
-                    v = abs(r["values"][j])
-                    if eps:
-                        ok = abs(v - abs(value)) < 0.006
-                    else:
-                        ok = t["scale"] > 1 and abs(v * t["scale"] - abs(value)) <= 0.5 * t["scale"]
-                    if not ok:
-                        continue
-                    label_ok = bool(rx.search(r["label"]) or (r.get("group") and rx.search(r["group"])))
-                    # EPS ต้องชื่อแถวตรงเสมอ; ค่าอื่นยอมรับถ้าชื่อแถวตรง หรืออยู่ในงบที่ถูกประเภท
-                    if not (label_ok or (not eps and t["statement"] == m["statement"])):
-                        continue
-                    a, e = cell_span(t, i, j)
-                    out.append({"doc_id": d["doc_id"], "section": b["section"], "block_idx": b["idx"],
-                                "row_idx": i, "col_idx": j, "statement": t["statement"],
-                                "table_title": t["title"], "row_label": r["label"], "cell_text": r["cells"][j],
-                                "char_start": b["char_start"] + a, "char_end": b["char_start"] + e})
+                    aligned = len(r["values"]) == len(t["columns"])
+                    for j, v in enumerate(r["values"]):
+                        if v is None:
+                            continue
+                        ok = self.tag_matches((r.get("ix") or [[]] * len(r["values"]))[j], contexts, m, fact)
+                        if not ok and aligned and j == year_col:
+                            same = (abs(abs(v) - abs(value)) < 0.006 if eps else
+                                    t["scale"] > 1 and abs(abs(v) * t["scale"] - abs(value)) <= 0.5 * t["scale"])
+                            ok = same and bool(rx.search(r["label"]) or (r.get("group") and rx.search(r["group"])))
+                        if not ok:
+                            continue
+                        a, e = cell_span(t, i, j)
+                        out.append({"doc_id": d["doc_id"], "section": b["section"], "block_idx": b["idx"],
+                                    "row_idx": i, "col_idx": j, "statement": t["statement"],
+                                    "table_title": t["title"], "row_label": r["label"], "cell_text": r["cells"][j],
+                                    "char_start": b["char_start"] + a, "char_end": b["char_start"] + e})
         return out
 
     def get(self, ticker: str, fy: int, metric: str) -> str | None:
@@ -162,7 +179,7 @@ class EvidenceStore:
         doc, f = self.find_fact(ticker, fy, m)
         ev_id = None
         if f is not None:
-            locs = self.locations(ticker, fy, m, f["value"])
+            locs = self.locations(ticker, fy, m, f)
             if locs:
                 ev_id = f"ev-{ticker.lower()}-fy{fy}-{metric}"
                 eps = m["unit"] == "USD/shares"
@@ -264,6 +281,8 @@ class QuestionBuilder:
                 "answer_type": None, "expected_answer": None, "expected_value": None, "expected_values": None,
                 "unit": None, "tolerance": None, "fiscal_years": [], "tickers": [], "metric": None,
                 "calculation": None, "evidence_ids": []}
+        # ข้อที่แม่แบบกำกวม ใช้ถ้อยคำที่เขียนเองใน config แทน
+        question = (self.cfg.get("question_text") or {}).get(qid, question)
         self.questions.append({"question_id": qid, "question": question})
         rec = {**base, **gold}
         self.gold.append({k: rec[k] for k in base})  # เรียง field ตาม schema
@@ -462,6 +481,9 @@ def main(argv=None):
     ev = EvidenceStore(data, cfg["metrics"])
     qb = QuestionBuilder(data, ev, cfg)
     qb.build()
+    unknown = set(cfg.get("question_text") or {}) - {q["question_id"] for q in qb.questions}
+    if unknown:
+        raise SystemExit(f"question_text มี question_id ที่ไม่ได้ถูกสร้าง: {sorted(unknown)}")
 
     # เก็บเฉพาะ evidence ที่คำถามใช้จริง
     used = {e for g in qb.gold for e in g["evidence_ids"]}

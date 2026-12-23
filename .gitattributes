@@ -1,0 +1,4 @@
+# ไฟล์ข้อมูลใช้ LF เสมอ ไม่งั้น Windows แปลงเป็น CRLF แล้ว sha256 ของแต่ละเครื่องไม่ตรงกัน
+/data/** text eol=lf
+/experiments/** text eol=lf
+/schemas/** text eol=lf

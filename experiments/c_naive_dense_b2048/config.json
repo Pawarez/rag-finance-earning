@@ -1,0 +1,18 @@
+{
+  "run_id": "c_naive_dense_b2048",
+  "experiment": "C",
+  "chunk_set": "naive",
+  "retriever": "dense",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "top_k": 50,
+  "metadata_filter": false,
+  "filter_ticker": false,
+  "filter_year": false,
+  "context_token_budget": 2048,
+  "budget_tokenizer": "Qwen/Qwen3.5-2B",
+  "llm_model": "qwen3.5:2b-q4_K_M",
+  "benchmark_split": "all",
+  "chunks_dataset_sha256": "c95852abdea8c3fd5745f28ec33be3eb4218cce7302d6f193a2e7b97b7250b31",
+  "benchmark_sha256": "4b1e14b22d79c7a5940bdf01ed9d355597360ec9a10a2eaf80e1dc6655336ad8",
+  "created_at": "2026-12-23T13:08:07+00:00"
+}
