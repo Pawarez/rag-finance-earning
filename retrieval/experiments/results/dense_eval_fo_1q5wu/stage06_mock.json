@@ -1,0 +1,345 @@
+{
+  "configuration": {
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "collection": "financial_baseline",
+    "retriever": "dense",
+    "distance_metric": "cosine",
+    "top_k": 5
+  },
+  "summary": {
+    "total_questions": 14,
+    "answerable_questions": 12,
+    "unanswerable_questions": 2,
+    "mean_precision": 0.2833333333333334,
+    "mean_recall": 1.0,
+    "hit_rate": 1.0,
+    "mrr": 1.0,
+    "mean_ndcg": 0.9808388078902452,
+    "mean_latency_ms": 21.761589928831068
+  },
+  "per_question": [
+    {
+      "question_id": "stage03_q01",
+      "category": "direct",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_msft_fy2025_total_revenue"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_msft_fy2025_total_revenue",
+        "mock_stage03_msft_fy2023_total_revenue",
+        "mock_stage03_msft_fy2024_operating_income",
+        "mock_stage03_msft_fy2025_operating_income",
+        "mock_stage03_msft_fy2025_net_income"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 98.08339699975477
+    },
+    {
+      "question_id": "stage03_q02",
+      "category": "direct",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_aapl_fy2025_cash_dividends"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_aapl_fy2025_cash_dividends",
+        "mock_stage03_msft_fy2025_cash_dividends",
+        "mock_stage03_aapl_fy2024_net_income",
+        "mock_stage03_aapl_fy2025_total_revenue",
+        "mock_stage03_aapl_fy2025_operating_income"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 23.427445999914198
+    },
+    {
+      "question_id": "stage03_q03",
+      "category": "paraphrase",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_msft_fy2025_operating_income",
+        "mock_stage03_msft_fy2024_operating_income"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_msft_fy2024_operating_income",
+        "mock_stage03_msft_fy2025_total_revenue",
+        "mock_stage03_msft_fy2025_operating_income",
+        "mock_stage03_msft_fy2025_net_income",
+        "mock_stage03_msft_fy2023_total_revenue"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 0.9197207891481876,
+      "latency_ms": 21.872493000046234
+    },
+    {
+      "question_id": "stage03_q04",
+      "category": "paraphrase",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_aapl_fy2025_net_income",
+        "mock_stage03_aapl_fy2024_net_income"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_aapl_fy2024_net_income",
+        "mock_stage03_aapl_fy2025_total_revenue",
+        "mock_stage03_aapl_fy2025_operating_income",
+        "mock_stage03_aapl_fy2023_total_revenue",
+        "mock_stage03_aapl_fy2025_net_income"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 0.8503449055347546,
+      "latency_ms": 14.775582000766008
+    },
+    {
+      "question_id": "stage03_q05",
+      "category": "fiscal_year",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_msft_fy2023_total_revenue"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_msft_fy2023_total_revenue",
+        "mock_stage03_msft_fy2025_total_revenue",
+        "mock_stage03_msft_fy2024_operating_income",
+        "mock_stage03_msft_fy2025_operating_income",
+        "mock_stage03_msft_fy2025_net_income"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 13.739036000515625
+    },
+    {
+      "question_id": "stage03_q06",
+      "category": "fiscal_year",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_nvda_fy2023_total_revenue",
+        "mock_stage03_nvda_fy2025_total_revenue"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_nvda_fy2025_total_revenue",
+        "mock_stage03_nvda_fy2023_total_revenue",
+        "mock_stage03_nvda_fy2025_operating_income",
+        "mock_stage03_nvda_fy2025_net_income",
+        "mock_stage03_nvda_fy2025_cash_dividends"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 14.281943000241881
+    },
+    {
+      "question_id": "stage03_q07",
+      "category": "company",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_nvda_fy2025_total_revenue"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_nvda_fy2025_total_revenue",
+        "mock_stage03_nvda_fy2023_total_revenue",
+        "mock_stage03_nvda_fy2025_operating_income",
+        "mock_stage03_nvda_fy2025_net_income",
+        "mock_stage03_nvda_fy2024_cash_dividends"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 13.950057000329252
+    },
+    {
+      "question_id": "stage03_q08",
+      "category": "company",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_aapl_fy2025_operating_income"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_aapl_fy2025_operating_income",
+        "mock_stage03_aapl_fy2024_net_income",
+        "mock_stage03_aapl_fy2025_net_income",
+        "mock_stage03_aapl_fy2025_total_revenue",
+        "mock_stage03_aapl_fy2023_total_revenue"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 15.510824000557477
+    },
+    {
+      "question_id": "stage03_q09",
+      "category": "financial_metric",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_nvda_fy2025_cash_dividends",
+        "mock_stage03_nvda_fy2024_cash_dividends"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_nvda_fy2024_cash_dividends",
+        "mock_stage03_nvda_fy2025_cash_dividends",
+        "mock_stage03_msft_fy2025_cash_dividends",
+        "mock_stage03_nvda_fy2025_total_revenue",
+        "mock_stage03_nvda_fy2023_total_revenue"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 18.152454999835754
+    },
+    {
+      "question_id": "stage03_q10",
+      "category": "financial_metric",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_msft_fy2025_net_income"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_msft_fy2025_net_income",
+        "mock_stage03_msft_fy2025_operating_income",
+        "mock_stage03_msft_fy2025_total_revenue",
+        "mock_stage03_msft_fy2024_operating_income",
+        "mock_stage03_msft_fy2023_total_revenue"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 14.570166999874345
+    },
+    {
+      "question_id": "stage03_q11",
+      "category": "multi_year",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_aapl_fy2023_total_revenue",
+        "mock_stage03_aapl_fy2025_total_revenue"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_aapl_fy2025_total_revenue",
+        "mock_stage03_aapl_fy2023_total_revenue",
+        "mock_stage03_aapl_fy2024_net_income",
+        "mock_stage03_aapl_fy2025_operating_income",
+        "mock_stage03_aapl_fy2025_net_income"
+      ],
+      "precision": 0.4,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 13.021133000620466
+    },
+    {
+      "question_id": "stage03_q12",
+      "category": "multi_year",
+      "answerable": true,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [
+        "mock_stage03_nvda_fy2025_operating_income"
+      ],
+      "retrieved_ids": [
+        "mock_stage03_nvda_fy2025_operating_income",
+        "mock_stage03_nvda_fy2025_net_income",
+        "mock_stage03_nvda_fy2025_total_revenue",
+        "mock_stage03_nvda_fy2023_total_revenue",
+        "mock_stage03_nvda_fy2025_cash_dividends"
+      ],
+      "precision": 0.2,
+      "recall": 1.0,
+      "hit": 1,
+      "rr": 1.0,
+      "ndcg": 1.0,
+      "latency_ms": 16.955384000539198
+    },
+    {
+      "question_id": "stage03_q13",
+      "category": "unanswerable",
+      "answerable": false,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [],
+      "retrieved_ids": [
+        "mock_stage03_nvda_fy2025_total_revenue",
+        "mock_stage03_nvda_fy2023_total_revenue",
+        "mock_stage03_nvda_fy2025_operating_income",
+        "mock_stage03_nvda_fy2025_net_income",
+        "mock_stage03_nvda_fy2025_cash_dividends"
+      ],
+      "precision": null,
+      "recall": null,
+      "hit": null,
+      "rr": null,
+      "ndcg": null,
+      "latency_ms": 13.292990000081772
+    },
+    {
+      "question_id": "stage03_q14",
+      "category": "unanswerable",
+      "answerable": false,
+      "k": 5,
+      "effective_k": 5,
+      "relevant_ids": [],
+      "retrieved_ids": [
+        "mock_stage03_msft_fy2024_operating_income",
+        "mock_stage03_msft_fy2025_total_revenue",
+        "mock_stage03_msft_fy2023_total_revenue",
+        "mock_stage03_msft_fy2025_operating_income",
+        "mock_stage03_msft_fy2025_net_income"
+      ],
+      "precision": null,
+      "recall": null,
+      "hit": null,
+      "rr": null,
+      "ndcg": null,
+      "latency_ms": 13.029352000557992
+    }
+  ]
+}

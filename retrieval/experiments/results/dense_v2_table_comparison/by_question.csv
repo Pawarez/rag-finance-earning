@@ -1,0 +1,184 @@
+question_id,type,question,naive_recall@budget,naive_all_years@budget,naive_first_evidence_rank,markdown_recall@budget,markdown_all_years@budget,markdown_first_evidence_rank,sentence_recall@budget,sentence_all_years@budget,sentence_first_evidence_rank,json_recall@budget,json_all_years@budget,json_first_evidence_rank,csv_recall@budget,csv_all_years@budget,csv_first_evidence_rank,flat_recall@budget,flat_all_years@budget,flat_first_evidence_rank
+q-pilot-01,lookup,"According to Microsoft's annual report, what was its total revenue for FY2024?",1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,4
+q-pilot-02,lookup,"According to Microsoft's annual report, what was its net cash provided by operating activities for FY2024?",0.0,0.0,17,0.0,0.0,33,0.0,0.0,12,0.0,0.0,,0.0,0.0,17,0.0,0.0,44
+q-pilot-03,growth,By what percentage did Microsoft's total revenue grow from fiscal 2023 to fiscal 2024?,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,4,1.0,1.0,4,1.0,1.0,1
+q-aapl-change-operating_cash_flow-fy2023-fy2024,change,What was the dollar change in Apple's net cash provided by operating activities between FY2023 and FY2024?,0.0,0.0,,0.0,0.0,,1.0,1.0,6,0.0,0.0,,0.0,0.0,,0.0,0.0,27
+q-aapl-change-total_assets-fy2024-fy2025,change,What was the dollar change in Apple's total assets between FY2024 and FY2025?,0.0,0.0,12,0.0,0.0,,0.0,0.0,18,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-aapl-fcf-fy2024,free_cash_flow,What was Apple's free cash flow (operating cash flow minus capital expenditures) in fiscal 2024?,0.0,0.0,,0.0,0.0,,0.0,0.0,12,0.0,0.0,,0.0,0.0,38,0.0,0.0,11
+q-aapl-growth-net_income-fy2025-fy2026,growth,What was Apple's year-over-year growth rate in net income for fiscal 2026 compared with fiscal 2025?,1.0,1.0,1,0.0,0.0,,0.0,0.0,35,0.0,0.0,,0.0,0.0,,0.0,0.0,16
+q-aapl-growth-operating_income-fy2023-fy2024,growth,By what percentage did Apple's operating income grow from fiscal 2023 to fiscal 2024?,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,0.0,0.0,,1.0,1.0,1,1.0,1.0,1
+q-aapl-lookup-capital_expenditures-fy2024,lookup,What was Apple's capital expenditures (purchases of property and equipment) in fiscal year 2024?,0.0,0.0,,0.0,0.0,,0.0,0.0,39,0.0,0.0,,0.0,0.0,,0.0,0.0,20
+q-aapl-lookup-cash_and_equivalents-fy2025,lookup,"According to Apple's balance sheet, what was its cash and cash equivalents at fiscal year-end 2025?",0.0,0.0,39,0.0,0.0,,1.0,1.0,7,0.0,0.0,45,1.0,1.0,2,0.0,0.0,26
+q-aapl-lookup-gross_profit-fy2026,lookup,What was Apple's gross profit in fiscal year 2026?,0.0,0.0,9,0.0,0.0,39,0.0,0.0,11,0.0,0.0,,0.0,0.0,50,0.0,0.0,29
+q-aapl-lookup-net_income-fy2026,lookup,What was Apple's net income in fiscal year 2026?,1.0,1.0,2,0.0,0.0,,0.0,0.0,15,0.0,0.0,,0.0,0.0,,0.0,0.0,12
+q-aapl-lookup-operating_cash_flow-fy2024,lookup,"According to Apple's annual report, what was its net cash provided by operating activities for FY2024?",0.0,0.0,16,0.0,0.0,42,0.0,0.0,8,0.0,0.0,,0.0,0.0,,1.0,1.0,6
+q-aapl-lookup-research_and_development-fy2025,lookup,What was Apple's research and development expense in fiscal year 2025?,1.0,1.0,2,0.0,0.0,38,1.0,1.0,4,0.0,0.0,,0.0,0.0,,0.0,0.0,44
+q-aapl-lookup-total_assets-fy2024,lookup,How much total assets did Apple report as of the end of fiscal 2024?,0.0,0.0,26,0.0,0.0,,1.0,1.0,3,0.0,0.0,,0.0,0.0,34,0.0,0.0,
+q-aapl-lookup-total_assets-fy2025,lookup,"According to Apple's balance sheet, what was its total assets at fiscal year-end 2025?",0.0,0.0,17,0.0,0.0,12,1.0,1.0,1,0.0,0.0,,1.0,1.0,7,0.0,0.0,29
+q-aapl-lookup-total_liabilities-fy2026,lookup,"According to Apple's balance sheet, what was its total liabilities at fiscal year-end 2026?",1.0,1.0,1,0.0,0.0,36,1.0,1.0,6,0.0,0.0,,0.0,0.0,21,0.0,0.0,11
+q-aapl-margin-gross_margin-fy2025,margin,What was Apple's gross margin (as a percentage of total revenue) for FY2025?,0.0,0.0,8,1.0,1.0,3,1.0,1.0,1,0.0,0.0,13,0.5,1.0,4,0.5,1.0,1
+q-aapl-margin-net_margin-fy2025,margin,What was Apple's net profit margin in fiscal 2025?,0.5,1.0,1,0.0,0.0,16,0.5,1.0,5,0.0,0.0,17,0.5,1.0,4,1.0,1.0,2
+q-aapl-multi_year-revenue-fy2024-fy2026,multi_year,"What was Apple's total revenue in each of fiscal years 2024, 2025 and 2026?",0.6666666666666666,0.0,2,0.3333333333333333,0.0,9,0.6666666666666666,0.0,8,0.6666666666666666,0.0,1,1.0,1.0,8,1.0,1.0,1
+q-amd-change-operating_income-fy2023-fy2024,change,By how much did AMD's operating income change from fiscal 2023 to fiscal 2024?,0.0,0.0,16,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1
+q-amd-change-revenue-fy2024-fy2025,change,By how much did AMD's total revenue change from fiscal 2024 to fiscal 2025?,0.0,0.0,15,0.0,0.0,,1.0,1.0,2,0.0,0.0,36,0.0,0.0,,0.0,0.0,22
+q-amd-fcf-fy2024,free_cash_flow,What was AMD's free cash flow (operating cash flow minus capital expenditures) in fiscal 2024?,0.0,0.0,,0.0,0.0,22,0.0,0.0,19,0.0,0.0,,1.0,1.0,3,0.0,0.0,22
+q-amd-growth-net_income-fy2022-fy2023,growth,What was AMD's year-over-year growth rate in net income for fiscal 2023 compared with fiscal 2022?,0.0,0.0,,0.0,0.0,35,1.0,1.0,4,0.0,0.0,,0.0,0.0,18,0.5,0.0,12
+q-amd-growth-operating_income-fy2024-fy2025,growth,What was AMD's year-over-year growth rate in operating income for fiscal 2025 compared with fiscal 2024?,0.0,0.0,,0.5,0.0,2,1.0,1.0,10,1.0,1.0,2,0.5,0.0,2,1.0,1.0,1
+q-amd-lookup-cash_and_equivalents-fy2025,lookup,What was AMD's cash and cash equivalents at the end of fiscal year 2025?,1.0,1.0,2,1.0,1.0,3,1.0,1.0,6,0.0,0.0,,0.0,0.0,,0.0,0.0,46
+q-amd-lookup-diluted_eps-fy2024,lookup,"According to AMD's annual report, what was its diluted earnings per share for FY2024?",1.0,1.0,2,1.0,1.0,8,1.0,1.0,2,1.0,1.0,2,1.0,1.0,1,1.0,1.0,1
+q-amd-lookup-gross_profit-fy2023,lookup,What was AMD's gross profit in fiscal year 2023?,0.0,0.0,12,0.0,0.0,,1.0,1.0,2,0.0,0.0,,0.0,0.0,37,0.0,0.0,
+q-amd-lookup-gross_profit-fy2024,lookup,How much gross profit did AMD report for fiscal 2024?,0.0,0.0,17,0.0,0.0,,1.0,1.0,1,0.0,0.0,44,1.0,1.0,13,0.0,0.0,49
+q-amd-lookup-net_income-fy2025,lookup,How much net income did AMD report for fiscal 2025?,0.0,0.0,14,1.0,1.0,8,1.0,1.0,4,0.0,0.0,,1.0,1.0,6,1.0,1.0,5
+q-amd-lookup-operating_income-fy2023,lookup,What was AMD's operating income in fiscal year 2023?,1.0,1.0,4,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1
+q-amd-lookup-operating_income-fy2024,lookup,"According to AMD's annual report, what was its operating income for FY2024?",0.0,0.0,32,1.0,1.0,2,1.0,1.0,4,1.0,1.0,1,1.0,1.0,2,1.0,1.0,1
+q-amd-lookup-revenue-fy2023,lookup,How much total revenue did AMD report for fiscal 2023?,0.0,0.0,12,0.0,0.0,43,1.0,1.0,1,0.0,0.0,21,0.0,0.0,32,0.0,0.0,14
+q-amd-lookup-revenue-fy2025,lookup,"According to AMD's annual report, what was its total revenue for FY2025?",0.0,0.0,24,0.0,0.0,,1.0,1.0,3,0.0,0.0,31,0.0,0.0,42,0.0,0.0,29
+q-amd-margin-gross_margin-fy2024,margin,What was AMD's gross margin (as a percentage of total revenue) for FY2024?,0.0,0.0,11,0.5,1.0,7,1.0,1.0,5,0.0,0.0,36,0.5,1.0,12,0.0,0.0,17
+q-amd-margin-operating_margin-fy2025,margin,What was AMD's operating margin in fiscal 2025?,0.0,0.0,33,0.0,0.0,,0.5,1.0,10,0.5,1.0,8,0.0,0.0,,0.5,1.0,1
+q-amd-multi_year-revenue-fy2023-fy2025,multi_year,"What was AMD's total revenue in each of fiscal years 2023, 2024 and 2025?",0.3333333333333333,0.0,4,0.0,0.0,,1.0,1.0,3,0.0,0.0,30,0.0,0.0,,1.0,1.0,9
+q-amzn-change-net_income-fy2024-fy2025,change,What was the dollar change in Amazon's net income between FY2024 and FY2025?,0.0,0.0,7,0.0,0.0,8,0.0,0.0,12,0.0,0.0,25,1.0,1.0,6,1.0,1.0,3
+q-amzn-change-total_assets-fy2023-fy2024,change,What was the dollar change in Amazon's total assets between FY2023 and FY2024?,0.0,0.0,8,0.0,0.0,11,0.0,0.0,39,0.0,0.0,,1.0,1.0,3,1.0,1.0,4
+q-amzn-fcf-fy2023,free_cash_flow,What was Amazon's free cash flow (operating cash flow minus purchases of property and equipment) in fiscal 2023?,0.0,0.0,15,0.5,1.0,7,0.0,0.0,8,0.0,0.0,,0.5,1.0,8,1.0,1.0,2
+q-amzn-growth-net_income-fy2024-fy2025,growth,What was Amazon's year-over-year growth rate in net income for fiscal 2025 compared with fiscal 2024?,0.0,0.0,23,0.0,0.0,22,0.0,0.0,25,0.0,0.0,,0.0,0.0,21,0.0,0.0,26
+q-amzn-growth-revenue-fy2022-fy2023,growth,By what percentage did Amazon's total revenue grow from fiscal 2022 to fiscal 2023?,1.0,1.0,5,1.0,1.0,5,0.0,0.0,8,0.0,0.0,24,0.0,0.0,17,0.5,0.0,8
+q-amzn-lookup-capital_expenditures-fy2023,lookup,What was Amazon's capital expenditures (purchases of property and equipment) in fiscal year 2023?,0.0,0.0,27,0.0,0.0,,0.0,0.0,15,0.0,0.0,,0.0,0.0,37,1.0,1.0,8
+q-amzn-lookup-capital_expenditures-fy2024,lookup,"According to Amazon's annual report, what was its capital expenditures (purchases of property and equipment) for FY2024?",0.0,0.0,,0.0,0.0,,0.0,0.0,19,0.0,0.0,,0.0,0.0,,0.0,0.0,21
+q-amzn-lookup-capital_expenditures-fy2025,lookup,What was Amazon's capital expenditures (purchases of property and equipment) in fiscal year 2025?,0.0,0.0,,0.0,0.0,,0.0,0.0,25,0.0,0.0,,0.0,0.0,,0.0,0.0,11
+q-amzn-lookup-diluted_eps-fy2023,lookup,"According to Amazon's annual report, what was its diluted earnings per share for FY2023?",1.0,1.0,5,1.0,1.0,7,1.0,1.0,5,1.0,1.0,12,1.0,1.0,9,0.0,0.0,14
+q-amzn-lookup-diluted_eps-fy2024,lookup,"According to Amazon's annual report, what was its diluted earnings per share for FY2024?",1.0,1.0,6,1.0,1.0,8,1.0,1.0,9,0.0,0.0,15,1.0,1.0,7,1.0,1.0,11
+q-amzn-lookup-operating_income-fy2024,lookup,How much operating income did Amazon report for fiscal 2024?,0.0,0.0,13,0.0,0.0,18,1.0,1.0,2,0.0,0.0,,1.0,1.0,8,0.0,0.0,11
+q-amzn-lookup-operating_income-fy2025,lookup,What was Amazon's operating income in fiscal year 2025?,0.0,0.0,9,0.0,0.0,17,1.0,1.0,3,0.0,0.0,,1.0,1.0,4,0.0,0.0,12
+q-amzn-lookup-stockholders_equity-fy2025,lookup,How much total stockholders' equity did Amazon report as of the end of fiscal 2025?,0.0,0.0,27,1.0,1.0,3,1.0,1.0,6,1.0,1.0,2,1.0,1.0,1,1.0,1.0,2
+q-amzn-lookup-total_assets-fy2023,lookup,How much total assets did Amazon report as of the end of fiscal 2023?,1.0,1.0,2,1.0,1.0,9,0.0,0.0,11,0.0,0.0,26,1.0,1.0,1,1.0,1.0,1
+q-amzn-margin-net_margin-fy2024,margin,What was Amazon's net profit margin (as a percentage of total revenue) for FY2024?,0.5,1.0,1,0.0,0.0,8,0.5,1.0,3,0.0,0.0,,0.0,0.0,10,1.0,1.0,2
+q-amzn-margin-operating_margin-fy2023,margin,What was Amazon's operating margin (as a percentage of total revenue) for FY2023?,1.0,1.0,1,1.0,1.0,3,1.0,1.0,1,0.0,0.0,,1.0,1.0,6,1.0,1.0,1
+q-amzn-multi_year-revenue-fy2023-fy2025,multi_year,"What was Amazon's total revenue in each of fiscal years 2023, 2024 and 2025?",0.0,0.0,12,0.3333333333333333,0.0,4,0.0,0.0,6,0.0,0.0,25,0.0,0.0,23,1.0,1.0,4
+q-avgo-change-operating_cash_flow-fy2025-fy2026,change,What was the dollar change in Broadcom's net cash provided by operating activities between FY2025 and FY2026?,0.0,0.0,21,0.0,0.0,,1.0,1.0,4,0.0,0.0,,0.0,0.0,,0.0,0.0,38
+q-avgo-change-operating_income-fy2025-fy2026,change,What was the dollar change in Broadcom's operating income between FY2025 and FY2026?,0.0,0.0,19,1.0,1.0,2,1.0,1.0,4,0.0,0.0,,1.0,1.0,3,0.0,0.0,21
+q-avgo-fcf-fy2024,free_cash_flow,What was Broadcom's free cash flow (operating cash flow minus capital expenditures) in fiscal 2024?,0.0,0.0,23,0.0,0.0,9,0.0,0.0,7,0.0,0.0,42,0.5,1.0,8,0.0,0.0,12
+q-avgo-growth-net_income-fy2025-fy2026,growth,What was Broadcom's year-over-year growth rate in net income for fiscal 2026 compared with fiscal 2025?,1.0,1.0,3,0.0,0.0,,1.0,1.0,4,0.0,0.0,,0.0,0.0,30,0.0,0.0,19
+q-avgo-growth-operating_income-fy2025-fy2026,growth,What was Broadcom's year-over-year growth rate in operating income for fiscal 2026 compared with fiscal 2025?,0.0,0.0,,0.0,0.0,25,0.0,0.0,25,0.0,0.0,,0.0,0.0,15,0.0,0.0,
+q-avgo-lookup-capital_expenditures-fy2024,lookup,What was Broadcom's capital expenditures (purchases of property and equipment) in fiscal year 2024?,0.0,0.0,19,0.0,0.0,,0.0,0.0,44,0.0,0.0,,0.0,0.0,24,0.0,0.0,48
+q-avgo-lookup-capital_expenditures-fy2025,lookup,"According to Broadcom's annual report, what was its capital expenditures (purchases of property and equipment) for FY2025?",0.0,0.0,13,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,14,0.0,0.0,
+q-avgo-lookup-cash_and_equivalents-fy2026,lookup,How much cash and cash equivalents did Broadcom report as of the end of fiscal 2026?,0.0,0.0,33,1.0,1.0,3,1.0,1.0,1,0.0,0.0,,1.0,1.0,3,0.0,0.0,17
+q-avgo-lookup-gross_profit-fy2025,lookup,How much gross profit did Broadcom report for fiscal 2025?,0.0,0.0,20,0.0,0.0,29,1.0,1.0,6,0.0,0.0,,0.0,0.0,,0.0,0.0,47
+q-avgo-lookup-operating_income-fy2024,lookup,How much operating income did Broadcom report for fiscal 2024?,0.0,0.0,14,1.0,1.0,5,1.0,1.0,7,0.0,0.0,24,1.0,1.0,8,1.0,1.0,9
+q-avgo-lookup-research_and_development-fy2025,lookup,"According to Broadcom's annual report, what was its research and development expense for FY2025?",0.0,0.0,15,0.0,0.0,,1.0,1.0,3,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-avgo-lookup-research_and_development-fy2026,lookup,"According to Broadcom's annual report, what was its research and development expense for FY2026?",0.0,0.0,17,0.0,0.0,,0.0,0.0,8,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-avgo-lookup-revenue-fy2024,lookup,What was Broadcom's total revenue in fiscal year 2024?,1.0,1.0,1,1.0,1.0,2,1.0,1.0,3,0.0,0.0,,1.0,1.0,2,1.0,1.0,3
+q-avgo-lookup-stockholders_equity-fy2026,lookup,What was Broadcom's total stockholders' equity at the end of fiscal year 2026?,0.0,0.0,12,1.0,1.0,1,1.0,1.0,2,1.0,1.0,3,1.0,1.0,1,1.0,1.0,1
+q-avgo-margin-gross_margin-fy2025,margin,What was Broadcom's gross margin in fiscal 2025?,0.5,1.0,4,0.5,1.0,4,0.5,1.0,3,0.0,0.0,,0.5,1.0,3,0.5,1.0,3
+q-avgo-margin-operating_margin-fy2025,margin,What was Broadcom's operating margin (as a percentage of total revenue) for FY2025?,0.5,1.0,1,1.0,1.0,3,0.5,1.0,3,0.0,0.0,,0.5,1.0,3,0.5,1.0,4
+q-avgo-multi_year-revenue-fy2024-fy2026,multi_year,"What was Broadcom's total revenue in each of fiscal years 2024, 2025 and 2026?",1.0,1.0,1,1.0,1.0,1,1.0,1.0,2,0.0,0.0,47,1.0,1.0,1,1.0,1.0,3
+q-cross-aapl-googl-revenue-fy2025,cross_company,Which company reported higher total revenue in fiscal 2025: Apple or Alphabet?,0.5,1.0,1,0.5,1.0,2,0.5,1.0,2,0.5,1.0,9,0.5,1.0,1,0.5,1.0,2
+q-cross-amd-intc-revenue-fy2025,cross_company,"In fiscal 2025, did AMD or Intel have more total revenue?",0.5,1.0,5,0.0,0.0,,0.5,1.0,5,0.0,0.0,,0.0,0.0,45,0.0,0.0,16
+q-cross-amzn-meta-revenue-fy2025,cross_company,"In fiscal 2025, did Amazon or Meta have more total revenue?",0.0,0.0,23,0.5,1.0,6,0.5,1.0,4,0.5,1.0,9,0.5,1.0,9,1.0,1.0,4
+q-cross-avgo-tsla-revenue-fy2025,cross_company,Which company reported higher total revenue in fiscal 2025: Broadcom or Tesla?,0.5,1.0,1,0.5,1.0,1,0.5,1.0,4,0.5,1.0,13,0.5,1.0,1,1.0,1.0,3
+q-cross-googl-amzn-revenue-fy2025,cross_company,Which company reported higher total revenue in fiscal 2025: Alphabet or Amazon?,0.0,0.0,8,0.5,1.0,2,0.5,1.0,3,0.5,1.0,1,0.5,1.0,3,0.5,1.0,1
+q-cross-intc-avgo-revenue-fy2025,cross_company,"In fiscal 2025, did Intel or Broadcom have more total revenue?",0.5,1.0,1,0.5,1.0,4,0.5,1.0,3,0.0,0.0,,0.5,1.0,1,0.5,1.0,3
+q-cross-meta-amd-revenue-fy2025,cross_company,"In fiscal 2025, did Meta or AMD have more total revenue?",0.5,1.0,5,0.5,1.0,6,0.5,1.0,6,0.0,0.0,,0.5,1.0,11,0.5,1.0,1
+q-cross-msft-nvda-revenue-fy2026,cross_company,Which company reported higher total revenue in fiscal 2026: Microsoft or NVIDIA?,0.0,0.0,11,0.5,1.0,3,0.0,0.0,18,0.5,1.0,12,0.5,1.0,9,0.5,1.0,4
+q-cross-nvda-aapl-revenue-fy2026,cross_company,"In fiscal 2026, did NVIDIA or Apple have more total revenue?",0.0,0.0,14,0.0,0.0,11,0.0,0.0,11,0.0,0.0,15,0.0,0.0,18,0.5,1.0,3
+q-cross-tsla-msft-revenue-fy2025,cross_company,"In fiscal 2025, did Tesla or Microsoft have more total revenue?",0.5,1.0,2,0.0,0.0,15,0.5,1.0,2,0.5,1.0,13,0.5,1.0,5,0.5,1.0,5
+q-googl-change-net_income-fy2023-fy2024,change,What was the dollar change in Alphabet's net income between FY2023 and FY2024?,1.0,1.0,1,1.0,1.0,4,1.0,1.0,4,0.0,0.0,,1.0,1.0,4,1.0,1.0,7
+q-googl-change-operating_cash_flow-fy2022-fy2023,change,By how much did Alphabet's net cash provided by operating activities change from fiscal 2022 to fiscal 2023?,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-googl-fcf-fy2024,free_cash_flow,What was Alphabet's free cash flow (operating cash flow minus capital expenditures) in fiscal 2024?,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-googl-growth-net_income-fy2024-fy2025,growth,What was Alphabet's year-over-year growth rate in net income for fiscal 2025 compared with fiscal 2024?,0.0,0.0,14,0.0,0.0,27,0.0,0.0,13,1.0,1.0,8,1.0,1.0,1,0.0,0.0,
+q-googl-growth-operating_income-fy2024-fy2025,growth,By what percentage did Alphabet's operating income grow from fiscal 2024 to fiscal 2025?,0.0,0.0,14,0.0,0.0,,1.0,1.0,3,0.0,0.0,,0.0,0.0,,0.0,0.0,22
+q-googl-lookup-cash_and_equivalents-fy2023,lookup,How much cash and cash equivalents did Alphabet report as of the end of fiscal 2023?,0.0,0.0,9,1.0,1.0,6,1.0,1.0,1,1.0,1.0,13,1.0,1.0,2,1.0,1.0,6
+q-googl-lookup-revenue-fy2024,lookup,"According to Alphabet's annual report, what was its total revenue for FY2024?",1.0,1.0,3,1.0,1.0,2,1.0,1.0,2,1.0,1.0,1,1.0,1.0,4,1.0,1.0,2
+q-googl-lookup-revenue-fy2025,lookup,What was Alphabet's total revenue in fiscal year 2025?,0.0,0.0,28,1.0,1.0,1,1.0,1.0,4,1.0,1.0,2,1.0,1.0,2,1.0,1.0,4
+q-googl-lookup-stockholders_equity-fy2023,lookup,How much total stockholders' equity did Alphabet report as of the end of fiscal 2023?,0.0,0.0,9,1.0,1.0,4,1.0,1.0,2,1.0,1.0,5,1.0,1.0,2,1.0,1.0,2
+q-googl-lookup-stockholders_equity-fy2024,lookup,"According to Alphabet's balance sheet, what was its total stockholders' equity at fiscal year-end 2024?",1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1
+q-googl-lookup-stockholders_equity-fy2025,lookup,What was Alphabet's total stockholders' equity at the end of fiscal year 2025?,1.0,1.0,1,1.0,1.0,2,1.0,1.0,1,0.0,0.0,11,1.0,1.0,4,1.0,1.0,1
+q-googl-lookup-total_assets-fy2023,lookup,"According to Alphabet's balance sheet, what was its total assets at fiscal year-end 2023?",0.0,0.0,13,0.0,0.0,,1.0,1.0,4,0.0,0.0,,0.0,0.0,39,0.0,0.0,44
+q-googl-lookup-total_liabilities-fy2024,lookup,How much total liabilities did Alphabet report as of the end of fiscal 2024?,0.0,0.0,12,0.0,0.0,,1.0,1.0,1,0.0,0.0,,0.0,0.0,36,0.0,0.0,34
+q-googl-lookup-total_liabilities-fy2025,lookup,"According to Alphabet's balance sheet, what was its total liabilities at fiscal year-end 2025?",0.0,0.0,,0.0,0.0,,1.0,1.0,3,0.0,0.0,,0.0,0.0,25,0.0,0.0,16
+q-googl-margin-net_margin-fy2023,margin,What was Alphabet's net profit margin (as a percentage of total revenue) for FY2023?,1.0,1.0,1,0.0,0.0,14,0.0,0.0,11,0.5,1.0,14,0.5,1.0,4,0.5,1.0,1
+q-googl-margin-operating_margin-fy2025,margin,What was Alphabet's operating margin in fiscal 2025?,0.0,0.0,,0.0,0.0,17,0.5,1.0,3,0.0,0.0,,0.0,0.0,34,0.0,0.0,19
+q-googl-multi_year-revenue-fy2023-fy2025,multi_year,"What was Alphabet's total revenue in each of fiscal years 2023, 2024 and 2025?",0.3333333333333333,0.0,3,1.0,1.0,1,1.0,1.0,1,1.0,1.0,2,1.0,1.0,1,1.0,1.0,1
+q-intc-change-net_income-fy2022-fy2023,change,By how much did Intel's net income change from fiscal 2022 to fiscal 2023?,0.0,0.0,41,0.0,0.0,,0.0,0.0,27,0.0,0.0,,0.0,0.0,46,0.0,0.0,
+q-intc-change-total_assets-fy2022-fy2023,change,By how much did Intel's total assets change from fiscal 2022 to fiscal 2023?,0.0,0.0,,0.0,0.0,,0.0,0.0,24,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-intc-fcf-fy2023,free_cash_flow,What was Intel's free cash flow (operating cash flow minus capital expenditures) in fiscal 2023?,1.0,1.0,2,1.0,1.0,4,1.0,1.0,3,0.0,0.0,30,1.0,1.0,6,1.0,1.0,5
+q-intc-growth-operating_income-fy2023-fy2024,growth,By what percentage did Intel's operating income grow from fiscal 2023 to fiscal 2024?,1.0,1.0,3,1.0,1.0,2,1.0,1.0,2,1.0,1.0,5,0.5,0.0,1,1.0,1.0,3
+q-intc-growth-revenue-fy2023-fy2024,growth,What was Intel's year-over-year growth rate in total revenue for fiscal 2024 compared with fiscal 2023?,0.0,0.0,14,0.0,0.0,,1.0,1.0,1,1.0,1.0,9,0.0,0.0,,1.0,1.0,1
+q-intc-lookup-cash_and_equivalents-fy2024,lookup,"According to Intel's balance sheet, what was its cash and cash equivalents at fiscal year-end 2024?",0.0,0.0,36,0.0,0.0,35,0.0,0.0,8,0.0,0.0,26,0.0,0.0,18,1.0,1.0,1
+q-intc-lookup-diluted_eps-fy2025,lookup,"According to Intel's annual report, what was its diluted earnings per share for FY2025?",1.0,1.0,2,1.0,1.0,1,1.0,1.0,1,1.0,1.0,3,1.0,1.0,3,1.0,1.0,4
+q-intc-lookup-net_income-fy2023,lookup,How much net income attributable to Intel (excluding non-controlling interests) did Intel report for fiscal 2023?,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,0.0,0.0,35,1.0,1.0,1,1.0,1.0,3
+q-intc-lookup-net_income-fy2025,lookup,"According to Intel's annual report, what was its net income (loss) attributable to Intel (excluding non-controlling interests) for FY2025?",0.0,0.0,19,1.0,1.0,5,1.0,1.0,6,0.0,0.0,37,1.0,1.0,3,0.0,0.0,14
+q-intc-lookup-operating_cash_flow-fy2024,lookup,"According to Intel's annual report, what was its net cash provided by operating activities for FY2024?",1.0,1.0,1,1.0,1.0,2,0.0,0.0,14,0.0,0.0,42,0.0,0.0,9,1.0,1.0,1
+q-intc-lookup-research_and_development-fy2023,lookup,How much research and development expense did Intel report for fiscal 2023?,0.0,0.0,21,0.0,0.0,,1.0,1.0,1,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-intc-lookup-revenue-fy2023,lookup,"According to Intel's annual report, what was its total revenue for FY2023?",1.0,1.0,1,1.0,1.0,4,1.0,1.0,5,1.0,1.0,4,1.0,1.0,1,1.0,1.0,3
+q-intc-lookup-stockholders_equity-fy2025,lookup,How much total Intel stockholders' equity (excluding non-controlling interests) did Intel report as of the end of fiscal 2025?,0.0,0.0,7,1.0,1.0,5,1.0,1.0,2,0.0,0.0,,1.0,1.0,5,1.0,1.0,3
+q-intc-lookup-total_assets-fy2024,lookup,What was Intel's total assets at the end of fiscal year 2024?,0.0,0.0,46,0.0,0.0,,0.0,0.0,38,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-intc-margin-gross_margin-fy2024,margin,What was Intel's gross margin (as a percentage of total revenue) for FY2024?,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,0.0,0.0,11,1.0,1.0,2,1.0,1.0,1
+q-intc-margin-net_margin-fy2023,margin,"What was Intel's net profit margin for FY2023, calculated as net income attributable to Intel (excluding non-controlling interests) as a percentage of total revenue?",1.0,1.0,1,1.0,1.0,1,0.5,1.0,3,1.0,1.0,3,1.0,1.0,1,0.5,1.0,2
+q-intc-multi_year-revenue-fy2023-fy2025,multi_year,"List Intel's total revenue for fiscal 2023, 2024 and 2025.",0.0,0.0,17,0.0,0.0,23,1.0,1.0,1,1.0,1.0,1,1.0,1.0,4,1.0,1.0,1
+q-meta-change-operating_cash_flow-fy2022-fy2023,change,By how much did Meta's net cash provided by operating activities change from fiscal 2022 to fiscal 2023?,0.0,0.0,22,0.0,0.0,32,1.0,1.0,3,0.0,0.0,,0.0,0.0,37,0.0,0.0,
+q-meta-change-operating_income-fy2023-fy2024,change,By how much did Meta's operating income change from fiscal 2023 to fiscal 2024?,0.0,0.0,,0.0,0.0,34,1.0,1.0,1,0.5,0.0,10,0.0,0.0,40,1.0,1.0,1
+q-meta-fcf-fy2023,free_cash_flow,"What was Meta's free cash flow (operating cash flow minus purchases of property and equipment) in fiscal 2023, as originally reported in its fiscal 2023 10-K?",0.0,0.0,9,0.0,0.0,15,0.0,0.0,7,0.0,0.0,,0.5,1.0,7,0.0,0.0,18
+q-meta-growth-operating_income-fy2024-fy2025,growth,By what percentage did Meta's operating income grow from fiscal 2024 to fiscal 2025?,0.0,0.0,26,0.0,0.0,38,1.0,1.0,6,0.0,0.0,,0.0,0.0,30,1.0,1.0,1
+q-meta-growth-research_and_development-fy2024-fy2025,growth,By what percentage did Meta's research and development expense grow from fiscal 2024 to fiscal 2025?,0.0,0.0,13,0.0,0.0,,1.0,1.0,2,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-meta-lookup-capital_expenditures-fy2025,lookup,How much capital expenditures (purchases of property and equipment) did Meta report for fiscal 2025?,0.0,0.0,,0.0,0.0,46,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-meta-lookup-diluted_eps-fy2024,lookup,What was Meta's diluted earnings per share in fiscal year 2024?,1.0,1.0,3,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,2,1.0,1.0,5
+q-meta-lookup-net_income-fy2023,lookup,How much net income did Meta report for fiscal 2023?,1.0,1.0,4,0.0,0.0,33,1.0,1.0,1,0.0,0.0,,1.0,1.0,7,1.0,1.0,5
+q-meta-lookup-operating_income-fy2023,lookup,"According to Meta's annual report, what was its operating income for FY2023?",1.0,1.0,2,1.0,1.0,2,1.0,1.0,1,1.0,1.0,4,1.0,1.0,7,1.0,1.0,2
+q-meta-lookup-research_and_development-fy2024,lookup,What was Meta's research and development expense in fiscal year 2024?,0.0,0.0,8,0.0,0.0,,1.0,1.0,1,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-meta-lookup-revenue-fy2024,lookup,What was Meta's total revenue in fiscal year 2024?,1.0,1.0,2,1.0,1.0,3,1.0,1.0,1,1.0,1.0,10,1.0,1.0,3,1.0,1.0,2
+q-meta-lookup-revenue-fy2025,lookup,"According to Meta's annual report, what was its total revenue for FY2025?",1.0,1.0,5,1.0,1.0,2,1.0,1.0,6,1.0,1.0,7,1.0,1.0,2,1.0,1.0,2
+q-meta-lookup-stockholders_equity-fy2025,lookup,What was Meta's total stockholders' equity at the end of fiscal year 2025?,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,0.0,0.0,48,1.0,1.0,1,1.0,1.0,8
+q-meta-lookup-total_liabilities-fy2023,lookup,"According to Meta's balance sheet, what was its total liabilities at fiscal year-end 2023?",0.0,0.0,14,1.0,1.0,10,1.0,1.0,1,0.0,0.0,30,0.0,0.0,18,0.0,0.0,
+q-meta-margin-net_margin-fy2025,margin,What was Meta's net profit margin (as a percentage of total revenue) for FY2025?,1.0,1.0,1,0.5,1.0,4,0.5,1.0,7,0.0,0.0,35,0.5,1.0,5,1.0,1.0,4
+q-meta-margin-operating_margin-fy2023,margin,What was Meta's operating margin in fiscal 2023?,0.5,1.0,4,0.0,0.0,,0.0,0.0,14,0.0,0.0,30,0.0,0.0,44,0.5,1.0,3
+q-meta-multi_year-revenue-fy2023-fy2025,multi_year,"List Meta's total revenue for fiscal 2023, 2024 and 2025.",1.0,1.0,1,1.0,1.0,3,1.0,1.0,1,0.0,0.0,16,1.0,1.0,2,1.0,1.0,2
+q-msft-change-operating_cash_flow-fy2024-fy2025,change,What was the dollar change in Microsoft's net cash provided by operating activities between FY2024 and FY2025?,0.0,0.0,28,0.0,0.0,35,0.0,0.0,19,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-msft-change-total_assets-fy2023-fy2024,change,By how much did Microsoft's total assets change from fiscal 2023 to fiscal 2024?,0.0,0.0,,0.0,0.0,,0.0,0.0,16,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-msft-fcf-fy2025,free_cash_flow,What was Microsoft's free cash flow (operating cash flow minus capital expenditures) in fiscal 2025?,0.0,0.0,32,0.0,0.0,,0.5,1.0,1,0.0,0.0,,0.5,1.0,5,0.0,0.0,15
+q-msft-growth-operating_income-fy2023-fy2024,growth,By what percentage did Microsoft's operating income grow from fiscal 2023 to fiscal 2024?,1.0,1.0,1,0.0,0.0,20,1.0,1.0,1,1.0,1.0,10,0.0,0.0,15,1.0,1.0,1
+q-msft-growth-research_and_development-fy2024-fy2025,growth,What was Microsoft's year-over-year growth rate in research and development expense for fiscal 2025 compared with fiscal 2024?,0.0,0.0,27,0.0,0.0,,0.0,0.0,19,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-msft-lookup-capital_expenditures-fy2024,lookup,"According to Microsoft's annual report, what was its capital expenditures (purchases of property and equipment) for FY2024?",0.0,0.0,,0.0,0.0,,0.0,0.0,6,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-msft-lookup-capital_expenditures-fy2025,lookup,What was Microsoft's capital expenditures (purchases of property and equipment) in fiscal year 2025?,0.0,0.0,,0.0,0.0,,1.0,1.0,5,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-msft-lookup-cash_and_equivalents-fy2025,lookup,How much cash and cash equivalents did Microsoft report as of the end of fiscal 2025?,0.0,0.0,25,0.0,0.0,23,1.0,1.0,4,0.0,0.0,,0.0,0.0,16,0.0,0.0,10
+q-msft-lookup-cash_and_equivalents-fy2026,lookup,How much cash and cash equivalents did Microsoft report as of the end of fiscal 2026?,0.0,0.0,36,0.0,0.0,35,1.0,1.0,7,0.0,0.0,,0.0,0.0,,1.0,1.0,7
+q-msft-lookup-operating_cash_flow-fy2026,lookup,"According to Microsoft's annual report, what was its net cash provided by operating activities for FY2026?",0.0,0.0,33,0.0,0.0,36,0.0,0.0,17,0.0,0.0,,0.0,0.0,18,0.0,0.0,
+q-msft-lookup-total_assets-fy2024,lookup,"According to Microsoft's balance sheet, what was its total assets at fiscal year-end 2024?",0.0,0.0,15,0.0,0.0,,1.0,1.0,3,0.0,0.0,,0.0,0.0,49,0.0,0.0,
+q-msft-lookup-total_assets-fy2026,lookup,"According to Microsoft's balance sheet, what was its total assets at fiscal year-end 2026?",0.0,0.0,19,0.0,0.0,,1.0,1.0,1,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-msft-lookup-total_liabilities-fy2024,lookup,What was Microsoft's total liabilities at the end of fiscal year 2024?,0.0,0.0,8,0.0,0.0,,1.0,1.0,7,0.0,0.0,,0.0,0.0,,1.0,1.0,6
+q-msft-lookup-total_liabilities-fy2025,lookup,How much total liabilities did Microsoft report as of the end of fiscal 2025?,0.0,0.0,14,0.0,0.0,,1.0,1.0,4,0.0,0.0,,0.0,0.0,,0.0,0.0,13
+q-msft-margin-gross_margin-fy2026,margin,What was Microsoft's gross margin (as a percentage of total revenue) for FY2026?,1.0,1.0,6,1.0,1.0,3,0.5,1.0,2,0.5,1.0,8,1.0,1.0,2,1.0,1.0,1
+q-msft-margin-operating_margin-fy2026,margin,What was Microsoft's operating margin (as a percentage of total revenue) for FY2026?,0.0,0.0,9,0.5,1.0,7,0.5,1.0,2,0.5,1.0,14,1.0,1.0,1,1.0,1.0,1
+q-msft-multi_year-revenue-fy2024-fy2026,multi_year,"List Microsoft's total revenue for fiscal 2024, 2025 and 2026.",1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,3,1.0,1.0,1
+q-nvda-change-operating_income-fy2024-fy2025,change,By how much did NVIDIA's operating income change from fiscal 2024 to fiscal 2025?,0.0,0.0,39,0.0,0.0,21,1.0,1.0,4,0.0,0.0,,0.0,0.0,33,0.5,0.0,5
+q-nvda-change-total_assets-fy2023-fy2024,change,By how much did NVIDIA's total assets change from fiscal 2023 to fiscal 2024?,0.0,0.0,,0.0,0.0,,0.0,0.0,29,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-nvda-fcf-fy2025,free_cash_flow,What was NVIDIA's free cash flow (operating cash flow minus capital expenditures) in fiscal 2025?,0.0,0.0,35,0.0,0.0,,0.0,0.0,10,0.0,0.0,,0.0,0.0,25,0.0,0.0,
+q-nvda-growth-net_income-fy2023-fy2024,growth,By what percentage did NVIDIA's net income grow from fiscal 2023 to fiscal 2024?,1.0,1.0,4,0.0,0.0,36,0.5,0.0,5,0.0,0.0,,0.5,0.0,11,0.0,0.0,24
+q-nvda-growth-research_and_development-fy2024-fy2025,growth,What was NVIDIA's year-over-year growth rate in research and development expense for fiscal 2025 compared with fiscal 2024?,1.0,1.0,7,0.0,0.0,47,0.0,0.0,21,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-nvda-lookup-cash_and_equivalents-fy2024,lookup,What was NVIDIA's cash and cash equivalents at the end of fiscal year 2024?,1.0,1.0,1,1.0,1.0,1,1.0,1.0,1,1.0,1.0,11,1.0,1.0,1,1.0,1.0,1
+q-nvda-lookup-cash_and_equivalents-fy2025,lookup,What was NVIDIA's cash and cash equivalents at the end of fiscal year 2025?,1.0,1.0,1,1.0,1.0,2,1.0,1.0,1,1.0,1.0,11,1.0,1.0,1,1.0,1.0,1
+q-nvda-lookup-cash_and_equivalents-fy2026,lookup,How much cash and cash equivalents did NVIDIA report as of the end of fiscal 2026?,1.0,1.0,1,1.0,1.0,1,1.0,1.0,4,1.0,1.0,11,1.0,1.0,2,1.0,1.0,1
+q-nvda-lookup-diluted_eps-fy2025,lookup,What was NVIDIA's diluted earnings per share in fiscal year 2025?,1.0,1.0,1,1.0,1.0,7,1.0,1.0,5,1.0,1.0,4,1.0,1.0,5,1.0,1.0,1
+q-nvda-lookup-gross_profit-fy2024,lookup,What was NVIDIA's gross profit in fiscal year 2024?,1.0,1.0,2,0.0,0.0,13,1.0,1.0,4,0.0,0.0,,0.0,0.0,13,0.0,0.0,14
+q-nvda-lookup-net_income-fy2026,lookup,How much net income did NVIDIA report for fiscal 2026?,0.0,0.0,13,0.0,0.0,40,1.0,1.0,6,0.0,0.0,,1.0,1.0,10,0.0,0.0,9
+q-nvda-lookup-revenue-fy2025,lookup,"According to NVIDIA's annual report, what was its total revenue for FY2025?",1.0,1.0,5,1.0,1.0,2,1.0,1.0,2,1.0,1.0,2,1.0,1.0,8,1.0,1.0,1
+q-nvda-lookup-stockholders_equity-fy2024,lookup,How much total stockholders' equity did NVIDIA report as of the end of fiscal 2024?,1.0,1.0,3,1.0,1.0,3,1.0,1.0,1,0.0,0.0,45,1.0,1.0,2,1.0,1.0,3
+q-nvda-lookup-total_liabilities-fy2026,lookup,"According to NVIDIA's balance sheet, what was its total liabilities at fiscal year-end 2026?",0.0,0.0,35,0.0,0.0,40,1.0,1.0,1,0.0,0.0,,0.0,0.0,26,0.0,0.0,
+q-nvda-margin-gross_margin-fy2025,margin,What was NVIDIA's gross margin (as a percentage of total revenue) for FY2025?,1.0,1.0,4,1.0,1.0,1,1.0,1.0,1,0.5,1.0,7,0.5,1.0,8,0.5,1.0,1
+q-nvda-margin-operating_margin-fy2024,margin,What was NVIDIA's operating margin in fiscal 2024?,0.5,1.0,2,0.0,0.0,25,1.0,1.0,4,0.5,1.0,13,0.0,0.0,16,1.0,1.0,1
+q-nvda-multi_year-revenue-fy2024-fy2026,multi_year,"List NVIDIA's total revenue for fiscal 2024, 2025 and 2026.",0.0,0.0,8,0.3333333333333333,0.0,11,1.0,1.0,1,1.0,1.0,1,0.3333333333333333,0.0,1,1.0,1.0,1
+q-tsla-change-operating_cash_flow-fy2024-fy2025,change,What was the dollar change in Tesla's net cash provided by operating activities between FY2024 and FY2025?,0.0,0.0,10,0.0,0.0,,0.0,0.0,9,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-tsla-change-total_assets-fy2023-fy2024,change,By how much did Tesla's total assets change from fiscal 2023 to fiscal 2024?,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-tsla-fcf-fy2025,free_cash_flow,What was Tesla's free cash flow (operating cash flow minus capital expenditures) in fiscal 2025?,0.0,0.0,19,0.0,0.0,33,0.0,0.0,8,0.0,0.0,,0.0,0.0,40,1.0,1.0,6
+q-tsla-growth-research_and_development-fy2023-fy2024,growth,What was Tesla's year-over-year growth rate in research and development expense for fiscal 2024 compared with fiscal 2023?,0.0,0.0,19,0.0,0.0,49,0.0,0.0,36,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-tsla-growth-revenue-fy2022-fy2023,growth,What was Tesla's year-over-year growth rate in total revenue for fiscal 2023 compared with fiscal 2022?,0.5,0.0,3,0.0,0.0,,1.0,1.0,1,1.0,1.0,6,1.0,1.0,5,1.0,1.0,4
+q-tsla-lookup-capital_expenditures-fy2024,lookup,What was Tesla's capital expenditures (purchases of property and equipment) in fiscal year 2024?,0.0,0.0,19,0.0,0.0,,0.0,0.0,35,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-tsla-lookup-cash_and_equivalents-fy2023,lookup,How much cash and cash equivalents did Tesla report as of the end of fiscal 2023?,0.0,0.0,12,1.0,1.0,4,1.0,1.0,1,1.0,1.0,12,1.0,1.0,1,1.0,1.0,1
+q-tsla-lookup-diluted_eps-fy2025,lookup,"According to Tesla's annual report, what was its diluted earnings per share for FY2025?",0.0,0.0,24,0.0,0.0,16,1.0,1.0,9,0.0,0.0,,1.0,1.0,5,1.0,1.0,5
+q-tsla-lookup-gross_profit-fy2024,lookup,What was Tesla's gross profit in fiscal year 2024?,1.0,1.0,7,0.0,0.0,11,1.0,1.0,2,0.0,0.0,,0.0,0.0,19,0.0,0.0,26
+q-tsla-lookup-operating_income-fy2024,lookup,How much operating income did Tesla report for fiscal 2024?,0.0,0.0,7,0.0,0.0,,1.0,1.0,1,0.0,0.0,,0.0,0.0,,0.0,0.0,10
+q-tsla-lookup-operating_income-fy2025,lookup,How much operating income did Tesla report for fiscal 2025?,0.0,0.0,8,0.0,0.0,,1.0,1.0,1,0.0,0.0,,0.0,0.0,,0.0,0.0,21
+q-tsla-lookup-stockholders_equity-fy2023,lookup,What was Tesla's total stockholders' equity at the end of fiscal year 2023?,1.0,1.0,1,1.0,1.0,2,1.0,1.0,1,0.0,0.0,,1.0,1.0,2,1.0,1.0,1
+q-tsla-lookup-stockholders_equity-fy2025,lookup,How much total stockholders' equity did Tesla report as of the end of fiscal 2025?,1.0,1.0,3,1.0,1.0,1,1.0,1.0,1,1.0,1.0,6,1.0,1.0,1,1.0,1.0,4
+q-tsla-lookup-total_assets-fy2023,lookup,How much total assets did Tesla report as of the end of fiscal 2023?,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,,0.0,0.0,
+q-tsla-margin-gross_margin-fy2024,margin,What was Tesla's gross margin (as a percentage of total revenue) for FY2024?,1.0,1.0,2,0.5,1.0,2,0.5,1.0,1,0.5,1.0,4,0.5,1.0,3,0.5,1.0,2
+q-tsla-margin-net_margin-fy2025,margin,"What was Tesla's net profit margin for FY2025, calculated as net income attributable to common stockholders as a percentage of total revenue?",0.0,0.0,12,0.5,1.0,3,0.0,0.0,8,0.5,1.0,7,0.5,1.0,1,0.5,1.0,3
+q-tsla-multi_year-revenue-fy2023-fy2025,multi_year,"What was Tesla's total revenue in each of fiscal years 2023, 2024 and 2025?",1.0,1.0,2,0.0,0.0,45,1.0,1.0,1,1.0,1.0,6,1.0,1.0,10,1.0,1.0,4

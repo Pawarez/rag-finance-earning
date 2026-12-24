@@ -1,6 +1,6 @@
 """
 vector_store.py
-เก็บ chunk และเวกเตอร์ลง ChromaDB แยก 1 collection ต่อ 1 chunk_set
+เก็บ chunk และเวกเตอร์ลง ChromaDB แยกตามชุดข้อมูลและค่าที่ใช้สร้างดัชนี
 
 ที่มา: retrieval/experiments/baseline/stage04_vector_db.py (เจ)
 ต่างจากเดิม
@@ -11,6 +11,7 @@ vector_store.py
 import hashlib
 import json
 from pathlib import Path
+from uuid import uuid4
 
 import chromadb
 
@@ -29,48 +30,80 @@ def open_client(path: str):
     return chromadb.PersistentClient(path=str(path))
 
 
-def _exists(client, name: str) -> bool:
-    return any(getattr(c, "name", c) == name for c in client.list_collections())
+def audit_index(collection, expected_ids: set[str]) -> None:
+    """ตรวจ ID จริง ป้องกันกรณีจำนวนเท่ากันแต่คนละชุด"""
+    ids = collection.get(include=[])["ids"]
+    actual = set(ids)
+    if not expected_ids or actual != expected_ids or len(ids) != len(expected_ids):
+        missing, extra = expected_ids - actual, actual - expected_ids
+        raise ValueError(f"{collection.name}: expected {len(expected_ids)}, got {len(ids)}. "
+                         f"Missing {len(missing)} {sorted(missing)[:3]}, unexpected {len(extra)} {sorted(extra)[:3]}")
 
 
-def is_current(client, name: str, chunks_sha: str, model_name: str, company_prefix: bool) -> bool:
-    """ดัชนีนี้สร้างจากไฟล์ โมเดล และค่าตั้งเดียวกัน และใส่ข้อมูลครบแล้วหรือยัง"""
-    if not _exists(client, name):
-        return False
-    c = client.get_collection(name, embedding_function=None)
-    m = c.metadata or {}
-    return m.get("chunks_sha256") == chunks_sha and m.get("embedding_model") == model_name \
-        and m.get("company_prefix", False) == company_prefix \
-        and m.get("hnsw") == json.dumps(HNSW) and c.count() == m.get("n_chunks")
+def _find_index(client, name, chunks_sha, model_name, company_prefix, expected_ids):
+    # รองรับดัชนีเดิมชื่อเดียวกับ chunk_set และดัชนีรุ่นใหม่เมื่อเปลี่ยน prefix/ข้อมูล
+    for entry in client.list_collections():
+        key = getattr(entry, "name", entry)
+        if key != name and not key.startswith(f"{name}-v-"):
+            continue
+        collection = client.get_collection(key, embedding_function=None)
+        meta = collection.metadata or {}
+        if (meta.get("chunks_sha256") != chunks_sha or meta.get("embedding_model") != model_name
+                or meta.get("company_prefix", False) != company_prefix
+                or meta.get("hnsw") != json.dumps(HNSW) or collection.count() != meta.get("n_chunks")):
+            continue
+        if expected_ids is not None:
+            try:
+                audit_index(collection, expected_ids)
+            except ValueError as error:
+                print(f"[index] {error}")
+                continue
+        return collection
+    return None
+
+
+def is_current(client, name: str, chunks_sha: str, model_name: str, company_prefix: bool,
+               expected_ids: set[str] | None = None) -> bool:
+    return _find_index(client, name, chunks_sha, model_name, company_prefix, expected_ids) is not None
 
 
 def build_index(client, name: str, chunks, embeddings, chunks_sha: str, model_name: str, company_prefix: bool):
-    """สร้าง collection ใหม่ทั้งชุด (ลบของเดิมชื่อเดียวกันก่อน จึงไม่มีชิ้นเก่าค้าง)"""
-    if _exists(client, name):
-        client.delete_collection(name)
+    """สร้างแยกและตรวจให้ครบก่อนเปลี่ยนชื่อ เก็บดัชนีเดิมไว้เทียบผล"""
+    ids = {c.chunk_id for c in chunks}
+    if not ids or len(ids) != len(chunks) or len(embeddings) != len(chunks):
+        raise ValueError("Expected one vector per unique chunk ID in a non-empty dataset.")
+    version = uuid4().hex
     collection = client.create_collection(
-        name=name,
+        name=f"building-{version}",
         embedding_function=None,
         configuration={"hnsw": HNSW},
         metadata={"chunks_sha256": chunks_sha, "embedding_model": model_name, "company_prefix": company_prefix,
-                  "n_chunks": len(chunks), "hnsw": json.dumps(HNSW)},
+                  "n_chunks": len(chunks), "dimension": embeddings.shape[1], "hnsw": json.dumps(HNSW)},
     )
-    step = client.get_max_batch_size()
-    for i in range(0, len(chunks), step):
-        part = chunks[i:i + step]
-        collection.add(
-            ids=[c.chunk_id for c in part],
-            documents=[c.text for c in part],
-            embeddings=embeddings[i:i + step].tolist(),
-            metadatas=[c.metadata for c in part],
-        )
-    if collection.count() != len(chunks):
-        raise RuntimeError(f"ใส่ข้อมูลไม่ครบ: {collection.count()} จาก {len(chunks)}")
+    try:
+        step = client.get_max_batch_size()
+        for i in range(0, len(chunks), step):
+            part = chunks[i:i + step]
+            collection.add(
+                ids=[c.chunk_id for c in part],
+                documents=[c.text for c in part],
+                embeddings=embeddings[i:i + step].tolist(),
+                metadatas=[c.metadata for c in part],
+            )
+        if collection.count() != len(chunks):
+            raise RuntimeError(f"ใส่ข้อมูลไม่ครบ: {collection.count()} จาก {len(chunks)}")
+        audit_index(collection, ids)
+        exists = any(getattr(c, "name", c) == name for c in client.list_collections())
+        collection.modify(name=f"{name}-v-{version}" if exists else name)
+    except Exception:
+        client.delete_collection(f"building-{version}")
+        raise
     return collection
 
 
-def open_index(client, name: str, chunks_sha: str, model_name: str, company_prefix: bool):
-    """เปิดดัชนีไว้ค้น ถ้ายังไม่มีหรือไม่ตรงกับไฟล์ปัจจุบันให้หยุดพร้อมบอกวิธีแก้"""
-    if not is_current(client, name, chunks_sha, model_name, company_prefix):
+def open_index(client, name: str, chunks_sha: str, model_name: str, company_prefix: bool,
+               expected_ids: set[str] | None = None):
+    collection = _find_index(client, name, chunks_sha, model_name, company_prefix, expected_ids)
+    if collection is None:
         raise SystemExit(f"ดัชนี '{name}' ยังไม่มีหรือไม่ตรงกับไฟล์ปัจจุบัน ให้รัน: python -m src.pipeline index --chunk-set {name}")
-    return client.get_collection(name, embedding_function=None)
+    return collection

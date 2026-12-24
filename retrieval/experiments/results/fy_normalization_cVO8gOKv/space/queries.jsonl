@@ -1,0 +1,197 @@
+{"question_id": "q-pilot-01", "question": "According to Microsoft's annual report, what was its total revenue for FY 2024?"}
+{"question_id": "q-pilot-02", "question": "According to Microsoft's annual report, what was its net cash provided by operating activities for FY 2024?"}
+{"question_id": "q-pilot-03", "question": "By what percentage did Microsoft's total revenue grow from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-pilot-04", "question": "How much total revenue did Microsoft report for fiscal 2014?"}
+{"question_id": "q-aapl-change-operating_cash_flow-fy2023-fy2024", "question": "What was the dollar change in Apple's net cash provided by operating activities between FY 2023 and FY 2024?"}
+{"question_id": "q-aapl-change-total_assets-fy2024-fy2025", "question": "What was the dollar change in Apple's total assets between FY 2024 and FY 2025?"}
+{"question_id": "q-aapl-fcf-fy2024", "question": "What was Apple's free cash flow (operating cash flow minus capital expenditures) in fiscal 2024?"}
+{"question_id": "q-aapl-growth-net_income-fy2025-fy2026", "question": "What was Apple's year-over-year growth rate in net income for fiscal 2026 compared with fiscal 2025?"}
+{"question_id": "q-aapl-growth-operating_income-fy2023-fy2024", "question": "By what percentage did Apple's operating income grow from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-aapl-lookup-capital_expenditures-fy2024", "question": "What was Apple's capital expenditures (purchases of property and equipment) in fiscal year 2024?"}
+{"question_id": "q-aapl-lookup-cash_and_equivalents-fy2025", "question": "According to Apple's balance sheet, what was its cash and cash equivalents at fiscal year-end 2025?"}
+{"question_id": "q-aapl-lookup-gross_profit-fy2026", "question": "What was Apple's gross profit in fiscal year 2026?"}
+{"question_id": "q-aapl-lookup-net_income-fy2026", "question": "What was Apple's net income in fiscal year 2026?"}
+{"question_id": "q-aapl-lookup-operating_cash_flow-fy2024", "question": "According to Apple's annual report, what was its net cash provided by operating activities for FY 2024?"}
+{"question_id": "q-aapl-lookup-research_and_development-fy2025", "question": "What was Apple's research and development expense in fiscal year 2025?"}
+{"question_id": "q-aapl-lookup-total_assets-fy2024", "question": "How much total assets did Apple report as of the end of fiscal 2024?"}
+{"question_id": "q-aapl-lookup-total_assets-fy2025", "question": "According to Apple's balance sheet, what was its total assets at fiscal year-end 2025?"}
+{"question_id": "q-aapl-lookup-total_liabilities-fy2026", "question": "According to Apple's balance sheet, what was its total liabilities at fiscal year-end 2026?"}
+{"question_id": "q-aapl-margin-gross_margin-fy2025", "question": "What was Apple's gross margin (as a percentage of total revenue) for FY 2025?"}
+{"question_id": "q-aapl-margin-net_margin-fy2025", "question": "What was Apple's net profit margin in fiscal 2025?"}
+{"question_id": "q-aapl-multi_year-revenue-fy2024-fy2026", "question": "What was Apple's total revenue in each of fiscal years 2024, 2025 and 2026?"}
+{"question_id": "q-aapl-unanswerable-net_income-fy2018", "question": "What was Apple's net income in fiscal year 2018?"}
+{"question_id": "q-amd-change-operating_income-fy2023-fy2024", "question": "By how much did AMD's operating income change from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-amd-change-revenue-fy2024-fy2025", "question": "By how much did AMD's total revenue change from fiscal 2024 to fiscal 2025?"}
+{"question_id": "q-amd-fcf-fy2024", "question": "What was AMD's free cash flow (operating cash flow minus capital expenditures) in fiscal 2024?"}
+{"question_id": "q-amd-growth-net_income-fy2022-fy2023", "question": "What was AMD's year-over-year growth rate in net income for fiscal 2023 compared with fiscal 2022?"}
+{"question_id": "q-amd-growth-operating_income-fy2024-fy2025", "question": "What was AMD's year-over-year growth rate in operating income for fiscal 2025 compared with fiscal 2024?"}
+{"question_id": "q-amd-lookup-cash_and_equivalents-fy2025", "question": "What was AMD's cash and cash equivalents at the end of fiscal year 2025?"}
+{"question_id": "q-amd-lookup-diluted_eps-fy2024", "question": "According to AMD's annual report, what was its diluted earnings per share for FY 2024?"}
+{"question_id": "q-amd-lookup-gross_profit-fy2023", "question": "What was AMD's gross profit in fiscal year 2023?"}
+{"question_id": "q-amd-lookup-gross_profit-fy2024", "question": "How much gross profit did AMD report for fiscal 2024?"}
+{"question_id": "q-amd-lookup-net_income-fy2025", "question": "How much net income did AMD report for fiscal 2025?"}
+{"question_id": "q-amd-lookup-operating_income-fy2023", "question": "What was AMD's operating income in fiscal year 2023?"}
+{"question_id": "q-amd-lookup-operating_income-fy2024", "question": "According to AMD's annual report, what was its operating income for FY 2024?"}
+{"question_id": "q-amd-lookup-revenue-fy2023", "question": "How much total revenue did AMD report for fiscal 2023?"}
+{"question_id": "q-amd-lookup-revenue-fy2025", "question": "According to AMD's annual report, what was its total revenue for FY 2025?"}
+{"question_id": "q-amd-margin-gross_margin-fy2024", "question": "What was AMD's gross margin (as a percentage of total revenue) for FY 2024?"}
+{"question_id": "q-amd-margin-operating_margin-fy2025", "question": "What was AMD's operating margin in fiscal 2025?"}
+{"question_id": "q-amd-multi_year-revenue-fy2023-fy2025", "question": "What was AMD's total revenue in each of fiscal years 2023, 2024 and 2025?"}
+{"question_id": "q-amd-unanswerable-revenue-fy2017", "question": "How much total revenue did AMD report for fiscal 2017?"}
+{"question_id": "q-amzn-change-net_income-fy2024-fy2025", "question": "What was the dollar change in Amazon's net income between FY 2024 and FY 2025?"}
+{"question_id": "q-amzn-change-total_assets-fy2023-fy2024", "question": "What was the dollar change in Amazon's total assets between FY 2023 and FY 2024?"}
+{"question_id": "q-amzn-fcf-fy2023", "question": "What was Amazon's free cash flow (operating cash flow minus purchases of property and equipment) in fiscal 2023?"}
+{"question_id": "q-amzn-growth-net_income-fy2024-fy2025", "question": "What was Amazon's year-over-year growth rate in net income for fiscal 2025 compared with fiscal 2024?"}
+{"question_id": "q-amzn-growth-revenue-fy2022-fy2023", "question": "By what percentage did Amazon's total revenue grow from fiscal 2022 to fiscal 2023?"}
+{"question_id": "q-amzn-lookup-capital_expenditures-fy2023", "question": "What was Amazon's capital expenditures (purchases of property and equipment) in fiscal year 2023?"}
+{"question_id": "q-amzn-lookup-capital_expenditures-fy2024", "question": "According to Amazon's annual report, what was its capital expenditures (purchases of property and equipment) for FY 2024?"}
+{"question_id": "q-amzn-lookup-capital_expenditures-fy2025", "question": "What was Amazon's capital expenditures (purchases of property and equipment) in fiscal year 2025?"}
+{"question_id": "q-amzn-lookup-diluted_eps-fy2023", "question": "According to Amazon's annual report, what was its diluted earnings per share for FY 2023?"}
+{"question_id": "q-amzn-lookup-diluted_eps-fy2024", "question": "According to Amazon's annual report, what was its diluted earnings per share for FY 2024?"}
+{"question_id": "q-amzn-lookup-operating_income-fy2024", "question": "How much operating income did Amazon report for fiscal 2024?"}
+{"question_id": "q-amzn-lookup-operating_income-fy2025", "question": "What was Amazon's operating income in fiscal year 2025?"}
+{"question_id": "q-amzn-lookup-stockholders_equity-fy2025", "question": "How much total stockholders' equity did Amazon report as of the end of fiscal 2025?"}
+{"question_id": "q-amzn-lookup-total_assets-fy2023", "question": "How much total assets did Amazon report as of the end of fiscal 2023?"}
+{"question_id": "q-amzn-margin-net_margin-fy2024", "question": "What was Amazon's net profit margin (as a percentage of total revenue) for FY 2024?"}
+{"question_id": "q-amzn-margin-operating_margin-fy2023", "question": "What was Amazon's operating margin (as a percentage of total revenue) for FY 2023?"}
+{"question_id": "q-amzn-multi_year-revenue-fy2023-fy2025", "question": "What was Amazon's total revenue in each of fiscal years 2023, 2024 and 2025?"}
+{"question_id": "q-amzn-unanswerable-revenue-fy2017", "question": "How much total revenue did Amazon report for fiscal 2017?"}
+{"question_id": "q-avgo-change-operating_cash_flow-fy2025-fy2026", "question": "What was the dollar change in Broadcom's net cash provided by operating activities between FY 2025 and FY 2026?"}
+{"question_id": "q-avgo-change-operating_income-fy2025-fy2026", "question": "What was the dollar change in Broadcom's operating income between FY 2025 and FY 2026?"}
+{"question_id": "q-avgo-fcf-fy2024", "question": "What was Broadcom's free cash flow (operating cash flow minus capital expenditures) in fiscal 2024?"}
+{"question_id": "q-avgo-growth-net_income-fy2025-fy2026", "question": "What was Broadcom's year-over-year growth rate in net income for fiscal 2026 compared with fiscal 2025?"}
+{"question_id": "q-avgo-growth-operating_income-fy2025-fy2026", "question": "What was Broadcom's year-over-year growth rate in operating income for fiscal 2026 compared with fiscal 2025?"}
+{"question_id": "q-avgo-lookup-capital_expenditures-fy2024", "question": "What was Broadcom's capital expenditures (purchases of property and equipment) in fiscal year 2024?"}
+{"question_id": "q-avgo-lookup-capital_expenditures-fy2025", "question": "According to Broadcom's annual report, what was its capital expenditures (purchases of property and equipment) for FY 2025?"}
+{"question_id": "q-avgo-lookup-cash_and_equivalents-fy2026", "question": "How much cash and cash equivalents did Broadcom report as of the end of fiscal 2026?"}
+{"question_id": "q-avgo-lookup-gross_profit-fy2025", "question": "How much gross profit did Broadcom report for fiscal 2025?"}
+{"question_id": "q-avgo-lookup-operating_income-fy2024", "question": "How much operating income did Broadcom report for fiscal 2024?"}
+{"question_id": "q-avgo-lookup-research_and_development-fy2025", "question": "According to Broadcom's annual report, what was its research and development expense for FY 2025?"}
+{"question_id": "q-avgo-lookup-research_and_development-fy2026", "question": "According to Broadcom's annual report, what was its research and development expense for FY 2026?"}
+{"question_id": "q-avgo-lookup-revenue-fy2024", "question": "What was Broadcom's total revenue in fiscal year 2024?"}
+{"question_id": "q-avgo-lookup-stockholders_equity-fy2026", "question": "What was Broadcom's total stockholders' equity at the end of fiscal year 2026?"}
+{"question_id": "q-avgo-margin-gross_margin-fy2025", "question": "What was Broadcom's gross margin in fiscal 2025?"}
+{"question_id": "q-avgo-margin-operating_margin-fy2025", "question": "What was Broadcom's operating margin (as a percentage of total revenue) for FY 2025?"}
+{"question_id": "q-avgo-multi_year-revenue-fy2024-fy2026", "question": "What was Broadcom's total revenue in each of fiscal years 2024, 2025 and 2026?"}
+{"question_id": "q-avgo-unanswerable-revenue-fy2018", "question": "According to Broadcom's annual report, what was its total revenue for FY 2018?"}
+{"question_id": "q-cross-aapl-googl-revenue-fy2025", "question": "Which company reported higher total revenue in fiscal 2025: Apple or Alphabet?"}
+{"question_id": "q-cross-amd-intc-revenue-fy2025", "question": "In fiscal 2025, did AMD or Intel have more total revenue?"}
+{"question_id": "q-cross-amzn-meta-revenue-fy2025", "question": "In fiscal 2025, did Amazon or Meta have more total revenue?"}
+{"question_id": "q-cross-avgo-tsla-revenue-fy2025", "question": "Which company reported higher total revenue in fiscal 2025: Broadcom or Tesla?"}
+{"question_id": "q-cross-googl-amzn-revenue-fy2025", "question": "Which company reported higher total revenue in fiscal 2025: Alphabet or Amazon?"}
+{"question_id": "q-cross-intc-avgo-revenue-fy2025", "question": "In fiscal 2025, did Intel or Broadcom have more total revenue?"}
+{"question_id": "q-cross-meta-amd-revenue-fy2025", "question": "In fiscal 2025, did Meta or AMD have more total revenue?"}
+{"question_id": "q-cross-msft-nvda-revenue-fy2026", "question": "Which company reported higher total revenue in fiscal 2026: Microsoft or NVIDIA?"}
+{"question_id": "q-cross-nvda-aapl-revenue-fy2026", "question": "In fiscal 2026, did NVIDIA or Apple have more total revenue?"}
+{"question_id": "q-cross-tsla-msft-revenue-fy2025", "question": "In fiscal 2025, did Tesla or Microsoft have more total revenue?"}
+{"question_id": "q-googl-change-net_income-fy2023-fy2024", "question": "What was the dollar change in Alphabet's net income between FY 2023 and FY 2024?"}
+{"question_id": "q-googl-change-operating_cash_flow-fy2022-fy2023", "question": "By how much did Alphabet's net cash provided by operating activities change from fiscal 2022 to fiscal 2023?"}
+{"question_id": "q-googl-fcf-fy2024", "question": "What was Alphabet's free cash flow (operating cash flow minus capital expenditures) in fiscal 2024?"}
+{"question_id": "q-googl-growth-net_income-fy2024-fy2025", "question": "What was Alphabet's year-over-year growth rate in net income for fiscal 2025 compared with fiscal 2024?"}
+{"question_id": "q-googl-growth-operating_income-fy2024-fy2025", "question": "By what percentage did Alphabet's operating income grow from fiscal 2024 to fiscal 2025?"}
+{"question_id": "q-googl-lookup-cash_and_equivalents-fy2023", "question": "How much cash and cash equivalents did Alphabet report as of the end of fiscal 2023?"}
+{"question_id": "q-googl-lookup-revenue-fy2024", "question": "According to Alphabet's annual report, what was its total revenue for FY 2024?"}
+{"question_id": "q-googl-lookup-revenue-fy2025", "question": "What was Alphabet's total revenue in fiscal year 2025?"}
+{"question_id": "q-googl-lookup-stockholders_equity-fy2023", "question": "How much total stockholders' equity did Alphabet report as of the end of fiscal 2023?"}
+{"question_id": "q-googl-lookup-stockholders_equity-fy2024", "question": "According to Alphabet's balance sheet, what was its total stockholders' equity at fiscal year-end 2024?"}
+{"question_id": "q-googl-lookup-stockholders_equity-fy2025", "question": "What was Alphabet's total stockholders' equity at the end of fiscal year 2025?"}
+{"question_id": "q-googl-lookup-total_assets-fy2023", "question": "According to Alphabet's balance sheet, what was its total assets at fiscal year-end 2023?"}
+{"question_id": "q-googl-lookup-total_liabilities-fy2024", "question": "How much total liabilities did Alphabet report as of the end of fiscal 2024?"}
+{"question_id": "q-googl-lookup-total_liabilities-fy2025", "question": "According to Alphabet's balance sheet, what was its total liabilities at fiscal year-end 2025?"}
+{"question_id": "q-googl-margin-net_margin-fy2023", "question": "What was Alphabet's net profit margin (as a percentage of total revenue) for FY 2023?"}
+{"question_id": "q-googl-margin-operating_margin-fy2025", "question": "What was Alphabet's operating margin in fiscal 2025?"}
+{"question_id": "q-googl-multi_year-revenue-fy2023-fy2025", "question": "What was Alphabet's total revenue in each of fiscal years 2023, 2024 and 2025?"}
+{"question_id": "q-googl-unanswerable-net_income-fy2017", "question": "What was Alphabet's net income in fiscal year 2017?"}
+{"question_id": "q-ibm-unanswerable-revenue-fy2025", "question": "According to IBM's annual report, what was its total revenue for FY 2025?"}
+{"question_id": "q-intc-change-net_income-fy2022-fy2023", "question": "By how much did Intel's net income change from fiscal 2022 to fiscal 2023?"}
+{"question_id": "q-intc-change-total_assets-fy2022-fy2023", "question": "By how much did Intel's total assets change from fiscal 2022 to fiscal 2023?"}
+{"question_id": "q-intc-fcf-fy2023", "question": "What was Intel's free cash flow (operating cash flow minus capital expenditures) in fiscal 2023?"}
+{"question_id": "q-intc-growth-operating_income-fy2023-fy2024", "question": "By what percentage did Intel's operating income grow from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-intc-growth-revenue-fy2023-fy2024", "question": "What was Intel's year-over-year growth rate in total revenue for fiscal 2024 compared with fiscal 2023?"}
+{"question_id": "q-intc-lookup-cash_and_equivalents-fy2024", "question": "According to Intel's balance sheet, what was its cash and cash equivalents at fiscal year-end 2024?"}
+{"question_id": "q-intc-lookup-diluted_eps-fy2025", "question": "According to Intel's annual report, what was its diluted earnings per share for FY 2025?"}
+{"question_id": "q-intc-lookup-net_income-fy2023", "question": "How much net income attributable to Intel (excluding non-controlling interests) did Intel report for fiscal 2023?"}
+{"question_id": "q-intc-lookup-net_income-fy2025", "question": "According to Intel's annual report, what was its net income (loss) attributable to Intel (excluding non-controlling interests) for FY 2025?"}
+{"question_id": "q-intc-lookup-operating_cash_flow-fy2024", "question": "According to Intel's annual report, what was its net cash provided by operating activities for FY 2024?"}
+{"question_id": "q-intc-lookup-research_and_development-fy2023", "question": "How much research and development expense did Intel report for fiscal 2023?"}
+{"question_id": "q-intc-lookup-revenue-fy2023", "question": "According to Intel's annual report, what was its total revenue for FY 2023?"}
+{"question_id": "q-intc-lookup-stockholders_equity-fy2025", "question": "How much total Intel stockholders' equity (excluding non-controlling interests) did Intel report as of the end of fiscal 2025?"}
+{"question_id": "q-intc-lookup-total_assets-fy2024", "question": "What was Intel's total assets at the end of fiscal year 2024?"}
+{"question_id": "q-intc-margin-gross_margin-fy2024", "question": "What was Intel's gross margin (as a percentage of total revenue) for FY 2024?"}
+{"question_id": "q-intc-margin-net_margin-fy2023", "question": "What was Intel's net profit margin for FY 2023, calculated as net income attributable to Intel (excluding non-controlling interests) as a percentage of total revenue?"}
+{"question_id": "q-intc-multi_year-revenue-fy2023-fy2025", "question": "List Intel's total revenue for fiscal 2023, 2024 and 2025."}
+{"question_id": "q-intc-unanswerable-revenue-fy2017", "question": "What was Intel's total revenue in fiscal year 2017?"}
+{"question_id": "q-meta-change-operating_cash_flow-fy2022-fy2023", "question": "By how much did Meta's net cash provided by operating activities change from fiscal 2022 to fiscal 2023?"}
+{"question_id": "q-meta-change-operating_income-fy2023-fy2024", "question": "By how much did Meta's operating income change from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-meta-fcf-fy2023", "question": "What was Meta's free cash flow (operating cash flow minus purchases of property and equipment) in fiscal 2023, as originally reported in its fiscal 2023 10-K?"}
+{"question_id": "q-meta-growth-operating_income-fy2024-fy2025", "question": "By what percentage did Meta's operating income grow from fiscal 2024 to fiscal 2025?"}
+{"question_id": "q-meta-growth-research_and_development-fy2024-fy2025", "question": "By what percentage did Meta's research and development expense grow from fiscal 2024 to fiscal 2025?"}
+{"question_id": "q-meta-lookup-capital_expenditures-fy2025", "question": "How much capital expenditures (purchases of property and equipment) did Meta report for fiscal 2025?"}
+{"question_id": "q-meta-lookup-diluted_eps-fy2024", "question": "What was Meta's diluted earnings per share in fiscal year 2024?"}
+{"question_id": "q-meta-lookup-net_income-fy2023", "question": "How much net income did Meta report for fiscal 2023?"}
+{"question_id": "q-meta-lookup-operating_income-fy2023", "question": "According to Meta's annual report, what was its operating income for FY 2023?"}
+{"question_id": "q-meta-lookup-research_and_development-fy2024", "question": "What was Meta's research and development expense in fiscal year 2024?"}
+{"question_id": "q-meta-lookup-revenue-fy2024", "question": "What was Meta's total revenue in fiscal year 2024?"}
+{"question_id": "q-meta-lookup-revenue-fy2025", "question": "According to Meta's annual report, what was its total revenue for FY 2025?"}
+{"question_id": "q-meta-lookup-stockholders_equity-fy2025", "question": "What was Meta's total stockholders' equity at the end of fiscal year 2025?"}
+{"question_id": "q-meta-lookup-total_liabilities-fy2023", "question": "According to Meta's balance sheet, what was its total liabilities at fiscal year-end 2023?"}
+{"question_id": "q-meta-margin-net_margin-fy2025", "question": "What was Meta's net profit margin (as a percentage of total revenue) for FY 2025?"}
+{"question_id": "q-meta-margin-operating_margin-fy2023", "question": "What was Meta's operating margin in fiscal 2023?"}
+{"question_id": "q-meta-multi_year-revenue-fy2023-fy2025", "question": "List Meta's total revenue for fiscal 2023, 2024 and 2025."}
+{"question_id": "q-meta-unanswerable-net_income-fy2017", "question": "According to Meta's annual report, what was its net income for FY 2017?"}
+{"question_id": "q-msft-change-operating_cash_flow-fy2024-fy2025", "question": "What was the dollar change in Microsoft's net cash provided by operating activities between FY 2024 and FY 2025?"}
+{"question_id": "q-msft-change-total_assets-fy2023-fy2024", "question": "By how much did Microsoft's total assets change from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-msft-fcf-fy2025", "question": "What was Microsoft's free cash flow (operating cash flow minus capital expenditures) in fiscal 2025?"}
+{"question_id": "q-msft-growth-operating_income-fy2023-fy2024", "question": "By what percentage did Microsoft's operating income grow from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-msft-growth-research_and_development-fy2024-fy2025", "question": "What was Microsoft's year-over-year growth rate in research and development expense for fiscal 2025 compared with fiscal 2024?"}
+{"question_id": "q-msft-lookup-capital_expenditures-fy2024", "question": "According to Microsoft's annual report, what was its capital expenditures (purchases of property and equipment) for FY 2024?"}
+{"question_id": "q-msft-lookup-capital_expenditures-fy2025", "question": "What was Microsoft's capital expenditures (purchases of property and equipment) in fiscal year 2025?"}
+{"question_id": "q-msft-lookup-cash_and_equivalents-fy2025", "question": "How much cash and cash equivalents did Microsoft report as of the end of fiscal 2025?"}
+{"question_id": "q-msft-lookup-cash_and_equivalents-fy2026", "question": "How much cash and cash equivalents did Microsoft report as of the end of fiscal 2026?"}
+{"question_id": "q-msft-lookup-operating_cash_flow-fy2026", "question": "According to Microsoft's annual report, what was its net cash provided by operating activities for FY 2026?"}
+{"question_id": "q-msft-lookup-total_assets-fy2024", "question": "According to Microsoft's balance sheet, what was its total assets at fiscal year-end 2024?"}
+{"question_id": "q-msft-lookup-total_assets-fy2026", "question": "According to Microsoft's balance sheet, what was its total assets at fiscal year-end 2026?"}
+{"question_id": "q-msft-lookup-total_liabilities-fy2024", "question": "What was Microsoft's total liabilities at the end of fiscal year 2024?"}
+{"question_id": "q-msft-lookup-total_liabilities-fy2025", "question": "How much total liabilities did Microsoft report as of the end of fiscal 2025?"}
+{"question_id": "q-msft-margin-gross_margin-fy2026", "question": "What was Microsoft's gross margin (as a percentage of total revenue) for FY 2026?"}
+{"question_id": "q-msft-margin-operating_margin-fy2026", "question": "What was Microsoft's operating margin (as a percentage of total revenue) for FY 2026?"}
+{"question_id": "q-msft-multi_year-revenue-fy2024-fy2026", "question": "List Microsoft's total revenue for fiscal 2024, 2025 and 2026."}
+{"question_id": "q-msft-unanswerable-net_income-fy2018", "question": "According to Microsoft's annual report, what was its net income for FY 2018?"}
+{"question_id": "q-nvda-change-operating_income-fy2024-fy2025", "question": "By how much did NVIDIA's operating income change from fiscal 2024 to fiscal 2025?"}
+{"question_id": "q-nvda-change-total_assets-fy2023-fy2024", "question": "By how much did NVIDIA's total assets change from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-nvda-fcf-fy2025", "question": "What was NVIDIA's free cash flow (operating cash flow minus capital expenditures) in fiscal 2025?"}
+{"question_id": "q-nvda-growth-net_income-fy2023-fy2024", "question": "By what percentage did NVIDIA's net income grow from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-nvda-growth-research_and_development-fy2024-fy2025", "question": "What was NVIDIA's year-over-year growth rate in research and development expense for fiscal 2025 compared with fiscal 2024?"}
+{"question_id": "q-nvda-lookup-cash_and_equivalents-fy2024", "question": "What was NVIDIA's cash and cash equivalents at the end of fiscal year 2024?"}
+{"question_id": "q-nvda-lookup-cash_and_equivalents-fy2025", "question": "What was NVIDIA's cash and cash equivalents at the end of fiscal year 2025?"}
+{"question_id": "q-nvda-lookup-cash_and_equivalents-fy2026", "question": "How much cash and cash equivalents did NVIDIA report as of the end of fiscal 2026?"}
+{"question_id": "q-nvda-lookup-diluted_eps-fy2025", "question": "What was NVIDIA's diluted earnings per share in fiscal year 2025?"}
+{"question_id": "q-nvda-lookup-gross_profit-fy2024", "question": "What was NVIDIA's gross profit in fiscal year 2024?"}
+{"question_id": "q-nvda-lookup-net_income-fy2026", "question": "How much net income did NVIDIA report for fiscal 2026?"}
+{"question_id": "q-nvda-lookup-revenue-fy2025", "question": "According to NVIDIA's annual report, what was its total revenue for FY 2025?"}
+{"question_id": "q-nvda-lookup-stockholders_equity-fy2024", "question": "How much total stockholders' equity did NVIDIA report as of the end of fiscal 2024?"}
+{"question_id": "q-nvda-lookup-total_liabilities-fy2026", "question": "According to NVIDIA's balance sheet, what was its total liabilities at fiscal year-end 2026?"}
+{"question_id": "q-nvda-margin-gross_margin-fy2025", "question": "What was NVIDIA's gross margin (as a percentage of total revenue) for FY 2025?"}
+{"question_id": "q-nvda-margin-operating_margin-fy2024", "question": "What was NVIDIA's operating margin in fiscal 2024?"}
+{"question_id": "q-nvda-multi_year-revenue-fy2024-fy2026", "question": "List NVIDIA's total revenue for fiscal 2024, 2025 and 2026."}
+{"question_id": "q-nvda-unanswerable-net_income-fy2018", "question": "According to NVIDIA's annual report, what was its net income for FY 2018?"}
+{"question_id": "q-oracle-unanswerable-revenue-fy2025", "question": "What was Oracle's total revenue in fiscal year 2025?"}
+{"question_id": "q-salesforce-unanswerable-revenue-fy2025", "question": "How much total revenue did Salesforce report for fiscal 2025?"}
+{"question_id": "q-tsla-change-operating_cash_flow-fy2024-fy2025", "question": "What was the dollar change in Tesla's net cash provided by operating activities between FY 2024 and FY 2025?"}
+{"question_id": "q-tsla-change-total_assets-fy2023-fy2024", "question": "By how much did Tesla's total assets change from fiscal 2023 to fiscal 2024?"}
+{"question_id": "q-tsla-fcf-fy2025", "question": "What was Tesla's free cash flow (operating cash flow minus capital expenditures) in fiscal 2025?"}
+{"question_id": "q-tsla-growth-research_and_development-fy2023-fy2024", "question": "What was Tesla's year-over-year growth rate in research and development expense for fiscal 2024 compared with fiscal 2023?"}
+{"question_id": "q-tsla-growth-revenue-fy2022-fy2023", "question": "What was Tesla's year-over-year growth rate in total revenue for fiscal 2023 compared with fiscal 2022?"}
+{"question_id": "q-tsla-lookup-capital_expenditures-fy2024", "question": "What was Tesla's capital expenditures (purchases of property and equipment) in fiscal year 2024?"}
+{"question_id": "q-tsla-lookup-cash_and_equivalents-fy2023", "question": "How much cash and cash equivalents did Tesla report as of the end of fiscal 2023?"}
+{"question_id": "q-tsla-lookup-diluted_eps-fy2025", "question": "According to Tesla's annual report, what was its diluted earnings per share for FY 2025?"}
+{"question_id": "q-tsla-lookup-gross_profit-fy2024", "question": "What was Tesla's gross profit in fiscal year 2024?"}
+{"question_id": "q-tsla-lookup-operating_income-fy2024", "question": "How much operating income did Tesla report for fiscal 2024?"}
+{"question_id": "q-tsla-lookup-operating_income-fy2025", "question": "How much operating income did Tesla report for fiscal 2025?"}
+{"question_id": "q-tsla-lookup-stockholders_equity-fy2023", "question": "What was Tesla's total stockholders' equity at the end of fiscal year 2023?"}
+{"question_id": "q-tsla-lookup-stockholders_equity-fy2025", "question": "How much total stockholders' equity did Tesla report as of the end of fiscal 2025?"}
+{"question_id": "q-tsla-lookup-total_assets-fy2023", "question": "How much total assets did Tesla report as of the end of fiscal 2023?"}
+{"question_id": "q-tsla-margin-gross_margin-fy2024", "question": "What was Tesla's gross margin (as a percentage of total revenue) for FY 2024?"}
+{"question_id": "q-tsla-margin-net_margin-fy2025", "question": "What was Tesla's net profit margin for FY 2025, calculated as net income attributable to common stockholders as a percentage of total revenue?"}
+{"question_id": "q-tsla-multi_year-revenue-fy2023-fy2025", "question": "What was Tesla's total revenue in each of fiscal years 2023, 2024 and 2025?"}
+{"question_id": "q-tsla-unanswerable-revenue-fy2017", "question": "According to Tesla's annual report, what was its total revenue for FY 2017?"}

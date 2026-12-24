@@ -1,0 +1,30 @@
+{
+  "run_id": "dense_v2_naive",
+  "experiment": "C",
+  "chunk_set": "naive",
+  "retriever": "dense",
+  "embedding_model": "sentence-transformers/all-MiniLM-L6-v2",
+  "top_k": 50,
+  "metadata_filter": false,
+  "filter_ticker": false,
+  "filter_year": false,
+  "context_token_budget": 2048,
+  "budget_tokenizer": "Qwen/Qwen3.5-2B",
+  "llm_model": null,
+  "benchmark_split": "all",
+  "chunks_dataset_sha256": "c95852abdea8c3fd5745f28ec33be3eb4218cce7302d6f193a2e7b97b7250b31",
+  "benchmark_sha256": "e14c7701a65d3deffcf64444d373eb901813856fd02dac6a54d9d4628733b66f",
+  "created_at": "2026-12-23T17:45:56+00:00",
+  "notes": "embedding company_prefix=True",
+  "company_prefix": true,
+  "context_header": "source",
+  "collection": "naive",
+  "verified_chunk_count": 4602,
+  "hnsw": {
+    "space": "cosine",
+    "ef_construction": 400,
+    "ef_search": 1000,
+    "max_neighbors": 32
+  },
+  "query_device": "cpu"
+}

@@ -1,0 +1,7 @@
+format,chunks,questions,answerable,recall@5,precision@5,mrr@5,ndcg@5,recall@50,recall@budget,precision@budget,full_recall@budget,all_years@budget,full_recall_count,multi_year_all_years_count,multi_year_n,multi_year_all_years_rate,mean_chunks,mean_context_tokens,retrieval_ms_p50,retrieval_ms_p95,delta_recall_budget_pp,paired_bootstrap_95_low_pp,paired_bootstrap_95_high_pp,recall_improved,recall_worse,recall_tied,run_id
+naive,4602,197,183,0.3324,0.1443,0.252,0.1689,0.8552,0.3543,0.1341,0.3115,0.377,57,14,51,0.2745,6.56,1901.1,21.63,29.01,0.0,0.0,0.0,0,0,183,dense_v2_naive
+markdown,6407,197,183,0.2942,0.1104,0.2025,0.135,0.6548,0.3743,0.0878,0.3279,0.4044,60,11,51,0.2157,10.54,1934.8,24.05,39.17,2.004,-4.281,8.288,28,24,131,dense_v2_table_aware_markdown
+sentence,6922,197,183,0.5474,0.223,0.3803,0.2885,0.9508,0.6512,0.2033,0.5902,0.6995,108,29,51,0.5686,7.32,1910.5,23.32,29.67,29.69,21.767,37.796,69,13,101,dense_v2_table_aware_sentence
+json,7216,197,183,0.1403,0.0514,0.0964,0.0591,0.4089,0.2577,0.0442,0.2131,0.2896,39,13,51,0.2549,12.94,1951.4,23.68,30.19,-9.654,-16.94,-2.55,22,42,119,dense_v2_table_aware_json
+csv,6333,197,183,0.3206,0.1235,0.2303,0.1507,0.7213,0.4472,0.1025,0.377,0.4973,69,16,51,0.3137,11.1,1954.1,22.57,25.39,9.29,2.277,16.393,42,23,118,dense_v2_table_aware_csv
+flat,5993,197,183,0.4098,0.176,0.3036,0.2045,0.7869,0.4863,0.1431,0.4317,0.5246,79,23,51,0.451,9.89,1941.8,23.91,37.55,13.206,6.375,20.219,46,17,120,dense_v2_table_aware_flat

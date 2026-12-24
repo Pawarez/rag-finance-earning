@@ -1,7 +1,7 @@
 # ตั้งค่า RAG (ปรับจาก retrieval/configs/baseline.yaml ของเจ) path ทุกอันนับจาก root ของ repo
 data:
   chunks: data/processed/chunks_{chunk_set}.jsonl
-  default_chunk_set: naive
+  default_chunk_set: table_aware_sentence
   questions: data/benchmark/questions.jsonl   # มีแค่คำถาม ห้ามชี้ไปที่ gold.jsonl
 embedding:
   model: sentence-transformers/all-MiniLM-L6-v2
@@ -10,11 +10,12 @@ embedding:
   batch_size: 64
   company_prefix: true    # เติม "ชื่อบริษัท (ticker)" ตอนทำเวกเตอร์ ต้องเหมือนกันทุกชุดทดลอง (ไม่แก้ข้อความใน chunk)
 index:
-  path: data/index/chroma # 1 collection ต่อ 1 chunk_set (ไม่เข้า git)
+  path: data/index/chroma # เก็บดัชนีแยกเวอร์ชันเมื่อข้อมูลหรือ prefix เปลี่ยน
 retrieval:
   method: dense
   top_k: 50               # จำนวนอันดับที่ดึงมาให้เลือกเติม ไม่ใช่จำนวนชิ้นใน prompt
 context:
+  header: source # label = [S1], company = เพิ่มบริษัท, source = เพิ่มปีรายงานและหน่วยตารางที่มี
   max_evidence_tokens: 2048   # งบของเจ
   tokenizer: Qwen/Qwen3.5-2B  # ต้องตรงกับ generation.model
 generation:
