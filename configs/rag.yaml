@@ -1,7 +1,6 @@
 # ตั้งค่า RAG (ปรับจาก retrieval/configs/baseline.yaml ของเจ) path ทุกอันนับจาก root ของ repo
 data:
   chunks: data/processed/chunks_{chunk_set}.jsonl
-  default_chunk_set: table_aware_sentence
   questions: data/benchmark/questions.jsonl   # มีแค่คำถาม ห้ามชี้ไปที่ gold.jsonl
 embedding:
   model: sentence-transformers/all-MiniLM-L6-v2
@@ -12,8 +11,13 @@ embedding:
 index:
   path: data/index/chroma # เก็บดัชนีแยกเวอร์ชันเมื่อข้อมูลหรือ prefix เปลี่ยน
 retrieval:
-  method: dense
+  method: dense           # hybrid ยังไม่เปิดใช้งาน
+  chunk_set: sentence     # naive, sentence, json, markdown, csv, flat (plain text)
   top_k: 50               # จำนวนอันดับที่ดึงมาให้เลือกเติม ไม่ใช่จำนวนชิ้นใน prompt
+  # เตรียมไว้สำหรับการทดลองในอนาคต ตอนนี้ต้องปิดทั้งสามตัว
+  filter_year: false
+  filter_ticker: false
+  reranking: false
 context:
   header: source # label = [S1], company = เพิ่มบริษัท, source = เพิ่มปีรายงานและหน่วยตารางที่มี
   max_evidence_tokens: 2048   # งบของเจ

@@ -1,5 +1,5 @@
 """
-dense.py
+retriever.py
 ค้น chunk ที่ความหมายใกล้คำถามที่สุด
 
 ที่มา: retrieval/experiments/baseline/stage05_dense_retrieval.py (เจ)

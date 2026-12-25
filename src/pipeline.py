@@ -7,7 +7,7 @@ pipeline.py
 วิธีใช้
     python -m src.pipeline index                      # สร้างดัชนีตาม config (ทำครั้งเดียวต่อชุด)
     python -m src.pipeline ask "What was ...?"        # ถามหนึ่งข้อ
-    python -m src.pipeline run --run-id dense_sentence # รันคำถามทั้งชุด -> experiments/{run_id}/
+    python -m src.pipeline run --retriever dense --chunk-set sentence --run-id dense_sentence
 เพิ่ม --no-llm เพื่อค้นอย่างเดียว (ไม่ต้องมี Ollama) และ --chunk-set เพื่อเปลี่ยนชุด chunk
 
 ไฟล์นี้อ่านแค่ questions.jsonl ไม่แตะเฉลย
@@ -28,7 +28,37 @@ from src.generation.llm import build_prompt, check_ollama, generate_answer
 from src.indexing.embedder import encode_chunks, load_model
 from src.indexing.loader import load_chunks
 from src.indexing.vector_store import HNSW, build_index, file_sha256, is_current, open_client, open_index
-from src.retrieval.dense import search
+from src.ingestion.chunker import TABLE_FORMATS, chunk_set_name
+from src.retrieval import get_retriever
+
+
+def resolve_chunk_set(name: str) -> str:
+    """แปลงชื่อสั้นเป็นชื่อจริงที่ใช้ในไฟล์ ดัชนี และ evidence_map"""
+    if name == "naive":
+        return name
+    if name in ("plain", "plain_text", "plain-text", "plain text"):
+        name = "flat"
+    for fmt in TABLE_FORMATS:
+        canonical = chunk_set_name("table_aware", fmt)
+        if name in (fmt, canonical):
+            return canonical
+    raise ValueError(f"ไม่รู้จัก chunk_set '{name}' เลือก naive หรือ {', '.join(TABLE_FORMATS)}")
+
+
+def configure_retrieval(cfg: dict, chunk_set: str | None, method: str | None = None) -> str:
+    """ใช้ค่าจาก CLI ก่อน config และรองรับ data.default_chunk_set ของไฟล์รุ่นเดิม"""
+    retrieval = cfg["retrieval"]
+    if method is not None:
+        retrieval["method"] = method
+    if chunk_set is None:
+        chunk_set = retrieval.get("chunk_set", cfg["data"].get("default_chunk_set"))
+    retrieval["chunk_set"] = resolve_chunk_set(chunk_set)
+    get_retriever(retrieval)  # ตรวจตัวเลือกก่อนเปิดดัชนีหรือสร้างไฟล์ผล
+    return retrieval["chunk_set"]
+
+
+def default_experiment(chunk_set: str) -> str:
+    return "C" if chunk_set == "naive" else "lab01"
 
 
 def dataset_identity(path: str, chunk_set: str) -> tuple[str, set[str]]:
@@ -73,8 +103,7 @@ class Rag:
     """เปิดดัชนีและโมเดลครั้งเดียว แล้วตอบได้หลายคำถาม"""
 
     def __init__(self, cfg: dict, chunk_set: str, use_llm: bool):
-        if cfg["retrieval"]["method"] != "dense":
-            raise ValueError("This pipeline supports retrieval.method=dense only.")
+        self.search = get_retriever(cfg["retrieval"])
         self.cfg, self.use_llm = cfg, use_llm
         if use_llm:
             check_ollama(cfg["generation"])
@@ -84,11 +113,11 @@ class Rag:
         self.collection = open_index(open_client(cfg["index"]["path"]), chunk_set, self.sha, model_name,
                                      cfg["embedding"]["company_prefix"], ids)
         self.model = load_model(model_name, cfg["embedding"]["query_device"])
-        search("warm up", self.model, self.collection, 1)  # ครั้งแรกช้ากว่าปกติ ไม่นับรวมในเวลาของคำถาม
+        self.search("warm up", self.model, self.collection, 1)  # ครั้งแรกช้ากว่าปกติ ไม่นับรวมในเวลาของคำถาม
 
     def answer(self, question: str) -> dict:
         t0 = time.perf_counter()
-        results = search(question, self.model, self.collection, self.cfg["retrieval"]["top_k"])
+        results = self.search(question, self.model, self.collection, self.cfg["retrieval"]["top_k"])
         t1 = time.perf_counter()
         ctx = self.cfg["context"]
         context, citations, tokens = build_context(
@@ -134,7 +163,7 @@ def to_prediction(question_id: str, r: dict) -> dict:
     return p
 
 
-def cmd_run(cfg: dict, chunk_set: str, run_id: str, experiment: str, use_llm: bool, overwrite: bool) -> None:
+def cmd_run(cfg: dict, chunk_set: str, run_id: str, experiment: str, use_llm: bool, overwrite: bool) -> Path:
     out = Path(cfg["runs_dir"]) / run_id
     if (out / "predictions.jsonl").exists() and not overwrite:
         raise SystemExit(f"{out} มีผลอยู่แล้ว ใช้ชื่ออื่น หรือใส่ --overwrite")
@@ -172,7 +201,8 @@ def cmd_run(cfg: dict, chunk_set: str, run_id: str, experiment: str, use_llm: bo
             f.flush()
             if i % 50 == 0 or i == len(questions):
                 print(f"[run] {i}/{len(questions)}")
-    print(f"[run] เสร็จ ล้มเหลว {failed} ข้อ -> {out}\nให้คะแนน: python -m src.evaluation.retrieval_metrics --run {out.as_posix()}")
+    print(f"[run] เสร็จ ล้มเหลว {failed} ข้อ -> {out}")
+    return out
 
 
 def main(argv=None):
@@ -181,7 +211,8 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("index", "ask", "run"):
         p = sub.add_parser(name)
-        p.add_argument("--chunk-set", help="ค่าเริ่มต้นตาม data.default_chunk_set ใน config")
+        p.add_argument("--retriever", help="เลือกวิธีค้นตาม retrieval.method (รองรับ dense)")
+        p.add_argument("--chunk-set", help=f"naive, {', '.join(TABLE_FORMATS)} หรือชื่อเต็ม table_aware_*")
         if name != "index":
             p.add_argument("--no-llm", action="store_true", help="ค้นอย่างเดียว ไม่เรียก Qwen")
         if name == "ask":
@@ -193,14 +224,18 @@ def main(argv=None):
     a = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
     cfg = yaml.safe_load(Path(a.config).read_text(encoding="utf-8"))
-    chunk_set = a.chunk_set or cfg["data"]["default_chunk_set"]
+    try:
+        chunk_set = configure_retrieval(cfg, a.chunk_set, a.retriever)
+    except ValueError as exc:
+        ap.error(str(exc))
     if a.cmd == "index":
         cmd_index(cfg, chunk_set)
     elif a.cmd == "ask":
         cmd_ask(cfg, chunk_set, a.question, not a.no_llm)
     else:
-        experiment = a.experiment or ("C" if chunk_set == "naive" else "lab01")
-        cmd_run(cfg, chunk_set, a.run_id, experiment, not a.no_llm, a.overwrite)
+        experiment = a.experiment or default_experiment(chunk_set)
+        out = cmd_run(cfg, chunk_set, a.run_id, experiment, not a.no_llm, a.overwrite)
+        print(f"ให้คะแนน: python -m src.evaluation.retrieval_metrics --run {out.as_posix()}")
 
 
 if __name__ == "__main__":

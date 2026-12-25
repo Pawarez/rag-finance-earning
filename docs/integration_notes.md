@@ -40,7 +40,7 @@ flowchart LR
 | [`src/indexing/loader.py`](../src/indexing/loader.py) | `stage02_schema.py` | อ่านทีละบรรทัด, เช็กข้อความว่างและ ID ซ้ำ, บอกบรรทัดที่ผิด | ตรวจด้วย `schemas/chunk.schema.json` แทนคลาส `ChunkMetadata` |
 | [`src/indexing/embedder.py`](../src/indexing/embedder.py) | `stage02_schema.py` | โมเดล MiniLM, เช็กความยาว, ปรับเวกเตอร์ให้ยาว 1 | เลือก GPU ได้, batch 2 เป็น 64, เติมชื่อบริษัทตอนทำเวกเตอร์ |
 | [`src/indexing/vector_store.py`](../src/indexing/vector_store.py) | `stage04_vector_db.py` | ChromaDB แบบ cosine | ดูหัวข้อ 4 |
-| [`src/retrieval/dense.py`](../src/retrieval/dense.py) | `stage05_dense_retrieval.py` | **logic ทั้งหมด** | จัดรูปแบบโค้ด |
+| [`src/retrieval/dense/retriever.py`](../src/retrieval/dense/retriever.py) | `stage05_dense_retrieval.py` | **logic ทั้งหมด** | แยกเป็น package และยัง import จาก `src.retrieval.dense` ได้ |
 | [`src/generation/context.py`](../src/generation/context.py) | `stage07_context.py` | ป้าย [S1], เติมตามอันดับและหยุดเมื่อเกินงบ | นับ token ด้วย tokenizer ของ Qwen, เพิ่มลิงก์ SEC |
 | [`src/generation/llm.py`](../src/generation/llm.py) | `stage08_generation.py` | **ข้อความ prompt ทุกตัวอักษร** | ใช้ค่าจาก config และเก็บจำนวน token |
 | [`src/pipeline.py`](../src/pipeline.py) | `stage08_rag.py` | ลำดับการทำงานและหน้าตาผลลัพธ์ | มีคำสั่ง index / ask / run |
@@ -99,17 +99,21 @@ schema ของเจบังคับ metadata 26 field ถ้าไม่ป
 
 ## 5. วิธีรัน
 
+ใช้ `python rag.py naive` หรือ `python rag.py sentence --llm` เพื่อรันพร้อมวัดผลการค้น ดู [ตำแหน่งผลทดลอง](../experiments/README.md) ส่วนคำสั่งแบบกำหนดชื่อรอบเองใช้ตามด้านล่าง
+
 ```powershell
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m src.pipeline index
-.venv\Scripts\python -m src.pipeline ask "What was Microsoft's total revenue in FY2025?"
-.venv\Scripts\python -m src.pipeline run --run-id c_naive_company_dense_b2048
+.venv\Scripts\python -m src.pipeline index --chunk-set naive
+.venv\Scripts\python -m src.pipeline ask "What was Microsoft's total revenue in FY2025?" --chunk-set naive
+.venv\Scripts\python -m src.pipeline run --retriever dense --chunk-set naive --run-id c_naive_company_dense_b2048
 .venv\Scripts\python -m src.contracts.check --run experiments/c_naive_company_dense_b2048
 .venv\Scripts\python -m src.evaluation.retrieval_metrics --run experiments/c_naive_company_dense_b2048
 ```
 
 - ใส่ `--no-llm` หลัง `ask` หรือ `run` เพื่อค้นอย่างเดียว ไม่ต้องมี Ollama
-- ใส่ `--chunk-set table_aware_markdown` เพื่อเปลี่ยนชุดข้อมูล
+- `index`, `ask` และ `run` ใช้ `retrieval.method` และ `retrieval.chunk_set` ใน `configs/rag.yaml` (ค่าเริ่มต้น `dense` และ `sentence`) โดย `--retriever` และ `--chunk-set` มีผลเฉพาะคำสั่งนั้น
+- เลือกชุดข้อมูลด้วย `naive`, `sentence`, `json`, `markdown`, `csv` หรือ `flat` (plain text) ชื่อเต็มเดิม เช่น `table_aware_sentence` ยังใช้ได้ ระบบใช้ชื่อเต็มกับดัชนีและไฟล์ผลเสมอ
+- ขณะนี้รองรับ Dense เท่านั้น หากเลือก Hybrid หรือเปิดการกรองหรือการจัดอันดับใหม่ ระบบจะแจ้งข้อผิดพลาดก่อนเริ่มงาน
 - ต้องมี `data/processed/` ก่อน ไฟล์นี้ไม่อยู่ใน git เจต้องรับ zip จากฮีโร่หรือสร้างเอง
 
 ### ต้องลงอะไรเพื่อให้ Qwen ตอบได้
@@ -141,8 +145,8 @@ Python package ลงครบแล้วใน `.venv` ไม่ต้อง�
 
 | รอบ | ผลอยู่ใน |
 |---|---|
-| ก่อนเติมชื่อ | `experiments/c_naive_dense_b2048/` (`company_prefix: false`) |
-| **หลังเติมชื่อ (ใช้รอบนี้เป็นตัวฐาน)** | `experiments/c_naive_company_dense_b2048/` |
+| ก่อนเติมชื่อ | `experiments/archive/c_naive_dense_b2048/` (`company_prefix: false`) |
+| **หลังเติมชื่อ (ใช้รอบนี้เป็นตัวฐาน)** | `experiments/archive/c_naive_company_dense_b2048/` |
 
 คำถามที่กำกวม 7 ข้อถูกเขียนใหม่หลังรอบแรก รอบหลังเติมชื่อใช้ข้อสอบฉบับใหม่แล้ว ส่วนโฟลเดอร์ของรอบก่อนเติมชื่อยังเป็นข้อสอบฉบับเก่า
 

@@ -56,7 +56,7 @@
 - [x] data contract (`docs/data_contract.md`) + JSON Schema ทุกไฟล์ส่งต่อ + ตัวตรวจ `src/contracts/check.py`
 - [x] (เจ) Indexing: JSONL -> all-MiniLM-L6-v2 -> ChromaDB แยก collection ตาม chunk_set
 - [x] (เจ) ค้นแบบ dense กับข้อมูลจริงครบ 197 ข้อ + ต่อโค้ดเรียก Qwen (`src/pipeline.py`) ดู `docs/integration_notes.md`
-- [x] ลง Ollama แล้วรัน naive RAG กับ Qwen จริงครบ 197 ข้อ เติมชื่อบริษัทตอนทำเวกเตอร์แล้ว (`experiments/c_naive_company_dense_b2048/`)
+- [x] ลง Ollama แล้วรัน naive RAG กับ Qwen จริงครบ 197 ข้อ เติมชื่อบริษัทตอนทำเวกเตอร์แล้ว (`experiments/archive/c_naive_company_dense_b2048/`)
 - [ ] (เจ) Hybrid, กรองปี, generation metrics
 - [ ] รันการทดลอง A–D, E1–E3, error analysis, รายงาน
 - (พักไว้) เพิ่ม section item_7, item_1a, item_1 + คำถามเชิงข้อความ
