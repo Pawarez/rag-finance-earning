@@ -1,11 +1,7 @@
 """
-loader.py
-อ่านไฟล์ chunk และตรวจทุกบรรทัดก่อนนำไปสร้างดัชนี
-
-ที่มา: retrieval/experiments/baseline/stage02_schema.py (เจ)
-ต่างจากเดิม: ตรวจ metadata ด้วย schemas/chunk.schema.json ของฮีโร่ แทนคลาส ChunkMetadata 26 field
-metadata จึงเป็น dict ธรรมดา (ค่าเดี่ยวทั้งหมด ใส่ ChromaDB ได้ทันที)
+อ่านไฟล์ chunk ของฮีโร่ และตรวจทุกบรรทัดก่อนนำไปสร้างดัชนี
 """
+import hashlib
 import json
 from pathlib import Path
 
@@ -20,21 +16,20 @@ class Chunk(BaseModel):
     text: str
     metadata: dict[str, str | int | float | bool]
 
-    # ป้องกัน Chunk ID และ Text ที่ไม่มีเนื้อหา
     @field_validator("text", "chunk_id")
     @classmethod
-    def validate_not_blank(cls, v):
-        if not v.strip():
+    def must_not_be_blank(cls, value):
+        if not value.strip():
             raise ValueError("Field must not be blank")
-        return v
+        return value
 
 
 def load_chunks(path) -> list[Chunk]:
-    """อ่าน JSONL แล้วตรวจทีละบรรทัด ผิดบรรทัดไหนบอกเลขบรรทัดนั้น"""
+    """อ่านทีละบรรทัด ถ้าผิดจะบอกเลขบรรทัด"""
     validator = Draft202012Validator(json.loads(CHUNK_SCHEMA.read_text(encoding="utf-8")))
     chunks, ids = [], set()
-    with open(path, encoding="utf-8") as f:
-        for line_no, line in enumerate(f, start=1):
+    with open(path, encoding="utf-8") as file:
+        for line_no, line in enumerate(file, start=1):
             if not line.strip():
                 continue
             row = json.loads(line)
@@ -42,9 +37,28 @@ def load_chunks(path) -> list[Chunk]:
             if error:
                 where = "/".join(map(str, error.absolute_path)) or "(root)"
                 raise ValueError(f"Invalid chunk at line {line_no} @ {where}: {error.message[:200]}")
-            c = Chunk.model_validate(row)
-            if c.chunk_id in ids:
-                raise ValueError(f"Duplicate chunk ID at line {line_no}: {c.chunk_id}")
-            ids.add(c.chunk_id)
-            chunks.append(c)
+            chunk = Chunk.model_validate(row)
+            if chunk.chunk_id in ids:
+                raise ValueError(f"Duplicate chunk ID at line {line_no}: {chunk.chunk_id}")
+            ids.add(chunk.chunk_id)
+            chunks.append(chunk)
     return chunks
+
+
+def chunk_file_identity(path, chunk_set: str) -> tuple[str, set[str]]:
+    """คืน (sha256 ของไฟล์, chunk_id ทั้งหมด) ใช้เช็กว่าดัชนีตรงกับไฟล์นี้จริง"""
+    digest, ids = hashlib.sha256(), set()
+    with open(path, "rb") as file:
+        for line_no, line in enumerate(file, start=1):
+            digest.update(line)
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row["metadata"]["chunk_set"] != chunk_set:
+                raise ValueError(f"{path}:{line_no} expected chunk_set={chunk_set}")
+            if row["chunk_id"] in ids:
+                raise ValueError(f"{path}:{line_no} duplicate chunk ID {row['chunk_id']}")
+            ids.add(row["chunk_id"])
+    if not ids:
+        raise ValueError(f"Empty chunk dataset: {path}")
+    return digest.hexdigest(), ids

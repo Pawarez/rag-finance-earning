@@ -1,9 +1,5 @@
 """
-llm.py
-สร้าง prompt และเรียก Qwen ผ่าน Ollama
-
-ที่มา: retrieval/experiments/baseline/stage08_generation.py (เจ) ข้อความ prompt เหมือนเดิมทุกตัวอักษร
-ต่างจากเดิม: ส่งค่าจาก config (temperature 0, ปิด think, ขนาด context) และคืนจำนวน token ที่ Ollama นับ
+สร้าง prompt และเรียกโมเดลผ่าน Ollama
 """
 import requests
 

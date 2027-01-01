@@ -1,11 +1,6 @@
 """
-embedder.py
 แปลงข้อความเป็นเวกเตอร์ 384 มิติด้วย MiniLM
-
-ที่มา: retrieval/experiments/baseline/stage02_schema.py (เจ)
-ต่างจากเดิม
-  - เลือกเครื่องประมวลผล (cpu / cuda / auto) และ batch_size ได้
-  - เติมชื่อบริษัทให้ข้อความที่ใช้ทำเวกเตอร์ (ข้อความจริงของ chunk ไม่เปลี่ยน)
+ข้อความที่ความหมายใกล้กันจะได้เวกเตอร์ที่ใกล้กัน
 """
 import numpy as np
 from sentence_transformers import SentenceTransformer
@@ -16,17 +11,36 @@ def load_model(name: str, device: str = "auto") -> SentenceTransformer:
     return SentenceTransformer(name, device=None if device == "auto" else device)
 
 
-def check_token_length(text, model) -> bool:
-    """นับ token รวม special tokens โดยไม่ตัดข้อความ แล้วเทียบกับที่โมเดลรับได้"""
-    encoded = model.tokenizer(text, add_special_tokens=True, truncation=False)
-    return len(encoded["input_ids"]) <= model.max_seq_length
+def encode_question(question: str, model) -> list[float]:
+    if count_tokens(question, model) > model.max_seq_length:
+        raise ValueError("Query exceeds maximum token length.")
+    vector = model.encode(question, normalize_embeddings=True)
+    if vector.ndim != 1 or not are_unit_vectors(vector[None, :]):
+        raise ValueError("Query embedding must be a finite unit vector.")
+    return vector.tolist()
+
+
+def encode_chunks(chunks, model, batch_size: int = 64, company_prefix: bool = False) -> np.ndarray:
+    if not chunks or batch_size < 1:
+        raise ValueError("Expected non-empty chunks and a positive batch size.")
+    texts = [embedding_text(chunk, company_prefix) for chunk in chunks]
+
+    # MiniLM ตัดข้อความส่วนที่ยาวเกินทิ้งโดยไม่เตือน จึงต้องเช็กเองก่อน
+    for chunk, text in zip(chunks, texts):
+        n_tokens = count_tokens(text, model)
+        if n_tokens > model.max_seq_length:
+            raise ValueError(f"{chunk.chunk_id}: {n_tokens} tokens after prefix, limit {model.max_seq_length}")
+
+    vectors = model.encode(texts, batch_size=batch_size, normalize_embeddings=True)
+    if len(vectors) != len(chunks) or not are_unit_vectors(vectors):
+        raise ValueError("Invalid embeddings.")
+    return vectors
 
 
 def embedding_text(chunk, company_prefix: bool) -> str:
     """
-    ข้อความที่ใช้ทำเวกเตอร์: เติม "Microsoft Corporation (MSFT)" ไว้หน้าชิ้นที่ยังไม่มี
-    เพราะ chunk ส่วนใหญ่ไม่ได้บอกว่าเป็นของบริษัทไหน คำถามที่ถามชื่อบริษัทจึงหาไม่เจอ
-    ไม่เติมปี เพราะปีเป็นปัจจัยที่การทดลองต้องการวัด (E2, E3)
+    เติมชื่อบริษัทหน้าข้อความที่ยังไม่มี เพราะ chunk ส่วนใหญ่ไม่ได้บอกว่าเป็นของบริษัทไหน
+    ใช้ทำเวกเตอร์เท่านั้น ข้อความที่โมเดลอ่านไม่เปลี่ยน และไม่เติมปีเพราะปีเป็นสิ่งที่จะทดลอง
     """
     if not company_prefix:
         return chunk.text
@@ -34,31 +48,13 @@ def embedding_text(chunk, company_prefix: bool) -> str:
     return chunk.text if name in chunk.text else f"{name}\n{chunk.text}"
 
 
-def encode_chunks(chunks, model, batch_size: int = 64, company_prefix: bool = False) -> np.ndarray:
-    """ตรวจความยาวทุกชิ้น (รวมชื่อที่เติม) แล้วสร้างเวกเตอร์ที่ปรับความยาวเป็น 1"""
-    if not chunks or batch_size < 1:
-        raise ValueError("Expected non-empty chunks and a positive batch size.")
-    texts = [embedding_text(c, company_prefix) for c in chunks]
-    for start in range(0, len(texts), batch_size):
-        batch = texts[start:start + batch_size]
-        encoded = model.tokenizer(batch, add_special_tokens=True, truncation=False, padding=False)
-        for i, ids in enumerate(encoded["input_ids"]):
-            if len(ids) > model.max_seq_length:
-                chunk_id = chunks[start + i].chunk_id
-                raise ValueError(f"{chunk_id}: {len(ids)} tokens after prefix, limit {model.max_seq_length}")
-    embeddings = model.encode(texts, batch_size=batch_size, normalize_embeddings=True)
-    dimension = (model.get_embedding_dimension() if hasattr(model, "get_embedding_dimension")
-                 else model.get_sentence_embedding_dimension())
-    if embeddings.shape != (len(chunks), dimension):
-        raise ValueError(f"Unexpected embedding shape: {embeddings.shape} for {len(chunks)} chunks")
-    if not validate_embeddings(embeddings):
-        raise ValueError("Invalid embeddings.")
-    return embeddings
+def count_tokens(text: str, model) -> int:
+    return len(model.tokenizer(text, add_special_tokens=True, truncation=False)["input_ids"])
 
 
-def validate_embeddings(embeddings) -> bool:
-    """ไม่มีค่าเสีย และทุกเวกเตอร์ยาว 1"""
-    if embeddings.ndim != 2 or not embeddings.size:
+def are_unit_vectors(vectors) -> bool:
+    """ไม่มีค่าเสีย และทุกเวกเตอร์ยาว 1 (จำเป็นต่อการเทียบแบบ cosine)"""
+    if vectors.ndim != 2 or not vectors.size:
         return False
-    norms = np.linalg.norm(embeddings, axis=1)
-    return bool(np.isfinite(embeddings).all() and np.allclose(norms, 1, atol=1e-5))
+    lengths = np.linalg.norm(vectors, axis=1)
+    return bool(np.isfinite(vectors).all() and np.allclose(lengths, 1, atol=1e-5))

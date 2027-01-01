@@ -53,8 +53,8 @@ SEC 10-K -> Document Processing -> Table-aware Chunking -> JSONL (chunk_id, text
 .venv\Scripts\python -m src.ingestion.validate   # ตาราง (interim/blocks) เทียบ XBRL ทีละช่อง + chunk เทียบตาราง
 .venv\Scripts\python -m src.benchmark.build      # คำถาม + เฉลย + evidence map -> data/benchmark/
 .venv\Scripts\python -m src.contracts.check      # ตรวจทุกไฟล์ส่งต่อตาม schemas/ (+ --run experiments/xxx)
-.venv\Scripts\python -m src.pipeline index          # chunks -> ChromaDB (data/index/chroma)
-.venv\Scripts\python -m src.pipeline run --run-id xxx [--no-llm]   # ค้น + Qwen ครบทุกข้อ -> experiments/xxx/
+.venv\Scripts\python rag.py index                    # chunks -> ChromaDB (data/index/chroma)
+.venv\Scripts\python rag.py run [--chunk-set naive] [--no-llm]   # ค้น + Qwen ครบทุกข้อ + ให้คะแนนการค้น -> experiments/dense/{ชุด}/{run_id}/
 .venv\Scripts\python -m src.evaluation.retrieval_metrics --run experiments/xxx
 ```
 
@@ -73,11 +73,13 @@ src/ingestion/  parse_html, clean, sections, tables, chunker, xbrl, run, validat
 src/benchmark/  build (สร้างชุดคำถามจาก XBRL)
 src/evaluation/ retrieval_metrics
 src/contracts/  check (ตรวจไฟล์ตาม schema)
-src/indexing/   loader, embedder, vector_store (logic จากเจ)
+src/indexing/   loader, embedder, vector_store, build (logic จากเจ)
 src/retrieval/  dense
 src/generation/ context (งบ token + ป้าย [S1]), llm (Ollama)
-src/pipeline.py index / ask / run ตั้งค่าใน configs/rag.yaml
-retrieval/      ต้นฉบับการทดลองของเจ (ใช้ mock) เก็บไว้ ห้ามแก้หรือลบ
+rag.py          ทางเข้าเดียว: index / ask / chat / run ตั้งค่าใน configs/rag.yaml
+src/config.py   อ่าน config · src/rag_system.py ต่อทุกขั้นของ RAG · src/experiment.py รันทั้งชุดและบันทึกผล
+                (อธิบายทีละขั้นใน docs/how_rag_works.md)
+archive/retrieval/  ต้นฉบับการทดลองของเจ (ใช้ mock) เก็บไว้ ห้ามแก้หรือลบ
 experiments/    ผลรอบทดลอง (อยู่ใน git)
 configs/        ingestion.yaml (เลือก Item, fallback, stop_patterns, ขนาด chunk, รูปแบบตาราง), benchmark.yaml (metric, จำนวนคำถาม)
 ```

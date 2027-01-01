@@ -7,7 +7,7 @@ import pytest
 
 from src.evaluation.retrieval_metrics import evaluate
 from src.generation import context
-from src.indexing.vector_store import audit_index, build_index, open_index
+from src.indexing.vector_store import check_ids, create_index, find_index, index_settings
 from src.retrieval.dense import format_results
 
 
@@ -15,14 +15,24 @@ def test_index_versions_and_wrong_ids(tmp_path):
     client = chromadb.PersistentClient(path=str(tmp_path))
     chunks = [SimpleNamespace(chunk_id="a", text="One", metadata={"ticker": "A"})]
     vectors = np.array([[1.0, 0.0]])
-    first = build_index(client, "naive", chunks, vectors, "sha", "model", False)
-    second = build_index(client, "naive", chunks, vectors, "sha", "model", True)
+    plain = index_settings({"model": "model", "company_prefix": False}, "sha")
+    prefixed = index_settings({"model": "model", "company_prefix": True}, "sha")
+    first = create_index(client, "naive", chunks, vectors, plain)
+    second = create_index(client, "naive", chunks, vectors, prefixed)
     assert first.name != second.name
-    for prefix, collection in [(False, first), (True, second)]:
-        selected = open_index(client, "naive", "sha", "model", prefix, {"a"})
-        assert selected.name == collection.name
+    for settings, collection in [(plain, first), (prefixed, second)]:
+        assert find_index(client, "naive", settings, {"a"}).name == collection.name
     with pytest.raises(ValueError, match="Missing 1"):
-        audit_index(second, {"b"})
+        check_ids(second, {"b"})
+
+
+def test_outdated_or_incomplete_index_is_not_used(tmp_path):
+    client = chromadb.PersistentClient(path=str(tmp_path))
+    chunks = [SimpleNamespace(chunk_id="a", text="One", metadata={"ticker": "A"})]
+    embedding = {"model": "model", "company_prefix": True}
+    create_index(client, "naive", chunks, np.array([[1.0, 0.0]]), index_settings(embedding, "old file"))
+    assert find_index(client, "naive", index_settings(embedding, "new file"), {"a"}) is None
+    assert find_index(client, "naive", index_settings(embedding, "old file"), {"a", "b"}) is None
 
 
 def test_equal_distance_keeps_row_data_aligned():

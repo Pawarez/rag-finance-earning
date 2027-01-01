@@ -1,4 +1,4 @@
-# ตั้งค่า RAG (ปรับจาก retrieval/configs/baseline.yaml ของเจ) path ทุกอันนับจาก root ของ repo
+# ตั้งค่า RAG (ปรับจาก archive/retrieval/configs/baseline.yaml ของเจ) path ทุกอันนับจาก root ของ repo
 data:
   chunks: data/processed/chunks_{chunk_set}.jsonl
   questions: data/benchmark/questions.jsonl   # มีแค่คำถาม ห้ามชี้ไปที่ gold.jsonl

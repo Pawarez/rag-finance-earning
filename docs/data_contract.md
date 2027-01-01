@@ -133,10 +133,10 @@ SEC EDGAR ──download_10k.py──> data/catalog/manifest.jsonl + data/raw/
 
 **นำเข้า ChromaDB และกรอง**
 
-สร้างดัชนีด้วย `src.pipeline` เท่านั้น อย่าทำเวกเตอร์จาก `text` ตรง ๆ เพราะต้องเติมชื่อบริษัทตอนทำเวกเตอร์ให้เหมือนกันทุกชุด ([เหตุผล](experiment_proposal.md#เติมชื่อบริษัทตอนทำเวกเตอร์))
+สร้างดัชนีด้วย `rag.py index` เท่านั้น อย่าทำเวกเตอร์จาก `text` ตรง ๆ เพราะต้องเติมชื่อบริษัทตอนทำเวกเตอร์ให้เหมือนกันทุกชุด ([เหตุผล](experiment_proposal.md#เติมชื่อบริษัทตอนทำเวกเตอร์))
 
 ```powershell
-.venv\Scripts\python -m src.pipeline index --chunk-set table_aware_markdown
+.venv\Scripts\python rag.py index --chunk-set table_aware_markdown
 ```
 
 ตัวอย่างกรองบริษัท + ปี:

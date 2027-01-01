@@ -20,7 +20,7 @@
 | Embedding (all-MiniLM-L6-v2, 384 มิติ) + ChromaDB | เจ | `src/indexing/` |
 | BM25 + RRF (ชุด D) | เจ | `src/retrieval/` |
 | Semantic Search + metadata filter + Top-K | เจ | `src/retrieval/` |
-| Context Preparation + Qwen (ตอบพร้อมรหัสอ้างอิง เช่น [E1, E2]) + CLI | เจ | `src/generation/`, `src/pipeline.py` |
+| Context Preparation + Qwen (ตอบพร้อมรหัสอ้างอิง เช่น [E1, E2]) + CLI | เจ | `src/generation/`, `src/rag_system.py`, `rag.py` |
 | ชุดคำถาม + เฉลย (benchmark) | ฮีโร่ | `src/benchmark/build.py`, `data/benchmark/` |
 | Retrieval metrics: Recall@5, Precision@5, MRR, ครบทุกปีไหม | ฮีโร่ | `src/evaluation/retrieval_metrics.py` |
 | Generation metrics + เวลา/token | เจ | `src/evaluation/generation_metrics.py`, `src/evaluation/performance.py` |

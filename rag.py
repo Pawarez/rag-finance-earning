@@ -1,60 +1,84 @@
-"""ถาม Qwen ผ่าน RAG ด้วย --chat หรือรันชุดคำถามและให้คะแนนการค้น"""
-import argparse
-import sys
-from datetime import datetime
-from pathlib import Path
+"""
+ทางเข้าเดียวของระบบ RAG
 
-import yaml
+    python rag.py index                    สร้างดัชนี (ทำครั้งเดียวต่อชุด chunk)
+    python rag.py ask "What was ...?"      ถามหนึ่งข้อ
+    python rag.py chat                     ถามต่อเนื่อง พิมพ์ exit เพื่อออก
+    python rag.py run                      รันคำถามทั้งชุดและให้คะแนนการค้น
+
+ตัวเลือกที่ใช้บ่อย
+    --chunk-set naive    เปลี่ยนชุด chunk (naive, sentence, markdown, csv, json, flat)
+    --no-llm             ค้นอย่างเดียว ไม่เรียกโมเดล (ใช้กับ ask และ run)
+"""
+import argparse
+import json
+import sys
+
+from src.config import load_config
+from src.experiment import run_experiment
+from src.generation.chat import chat
+from src.indexing.build import build_index
+from src.rag_system import RagSystem
+from src.retrieval import get_retriever
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="ถาม Qwen หรือวัดผล Retrieval โดยใช้ดัชนีเดิม")
-    parser.add_argument("chunk_set", help="naive, sentence, markdown, csv, json หรือ flat")
-    parser.add_argument("--llm", action="store_true", help="ให้ Qwen ตอบด้วย (คะแนนยังวัดเฉพาะ Retrieval)")
-    parser.add_argument("--chat", action="store_true", help="ถาม Qwen ผ่าน RAG ใน Terminal พิมพ์ exit เพื่อออก")
-    parser.add_argument("--config", default="configs/rag.yaml", help="ไฟล์ตั้งค่า RAG")
-    future = parser.add_argument_group("เตรียมไว้สำหรับอนาคต ยังไม่เปิดใช้งาน")
-    future.add_argument("--hybrid", action="store_true", help="Dense + BM25")
-    future.add_argument("--year", action="store_true", help="กรองปี")
-    future.add_argument("--rerank", action="store_true", help="จัดอันดับใหม่")
+    parser = build_parser()
     args = parser.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
-    for flag in ("hybrid", "year", "rerank"):
-        if getattr(args, flag):
-            parser.error(f"--{flag} ยังไม่เปิดใช้งาน")
-
-    # โหลดโมเดลและ ChromaDB เฉพาะเมื่อผ่านการตรวจคำสั่งแล้ว
-    from src import pipeline
-
-    cfg = yaml.safe_load(Path(args.config).read_text(encoding="utf-8"))
     try:
-        chunk_set = pipeline.configure_retrieval(cfg, args.chunk_set)
-    except ValueError as exc:
-        parser.error(str(exc))
+        cfg = load_config(args.config, args.chunk_set)
+        get_retriever(cfg["retrieval"])  # ตรวจตัวเลือกก่อนโหลดโมเดล
+    except ValueError as error:
+        parser.error(str(error))
 
-    if args.chat:
-        from src.generation.chat import chat
+    if args.command == "index":
+        build_index(cfg)
+    elif args.command == "ask":
+        ask(RagSystem(cfg, use_llm=not args.no_llm), args.question)
+    elif args.command == "chat":
+        start_chat(cfg)
+    elif args.command == "run":
+        run_experiment(cfg, not args.no_llm, args.run_id, args.experiment, args.overwrite)
 
-        try:
-            chat(pipeline.Rag(cfg, chunk_set, use_llm=True))
-        except (KeyboardInterrupt, EOFError):
-            print()
-        return
 
-    from src.evaluation import retrieval_metrics
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    commands = parser.add_subparsers(dest="command", required=True)
+    for name in ("index", "ask", "chat", "run"):
+        command = commands.add_parser(name)
+        command.add_argument("--config", default="configs/rag.yaml")
+        command.add_argument("--chunk-set", help="ถ้าไม่ใส่ ใช้ค่าใน config")
+        if name in ("ask", "run"):
+            command.add_argument("--no-llm", action="store_true", help="ค้นอย่างเดียว ไม่เรียกโมเดล")
+        if name == "ask":
+            command.add_argument("question")
+        if name == "run":
+            command.add_argument("--run-id", help="ถ้าไม่ใส่ ตั้งชื่อตามวันเวลา")
+            command.add_argument("--experiment", help="ชื่อชุดทดลองตาม schema เช่น C, E1")
+            command.add_argument("--overwrite", action="store_true", help="เขียนทับรอบที่ชื่อซ้ำ")
+    return parser
 
-    method = cfg["retrieval"]["method"]
-    short = chunk_set.removeprefix("table_aware_")
-    cfg["runs_dir"] = Path(cfg["runs_dir"]) / method / short
-    stamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
-    run_id = f"{method}_{short}_{stamp}" + ("_llm" if args.llm else "")
-    out = pipeline.cmd_run(cfg, chunk_set, run_id, pipeline.default_experiment(chunk_set),
-                           use_llm=args.llm, overwrite=False)
-    retrieval_metrics.main([
-        "--run", str(out),
-        "--benchmark", str(Path(cfg["data"]["questions"]).parent),
-        "--chunks", cfg["data"]["chunks"].format(chunk_set=chunk_set),
-    ])
+
+def ask(rag: RagSystem, question: str) -> None:
+    result = rag.answer(question)
+    if "error" in result:
+        raise SystemExit(f"เรียกโมเดลไม่สำเร็จ: {result['error']}")
+    print("=== Question ===\n" + question)
+    if "answer" in result:
+        print("\n=== Answer ===\n" + result["answer"])
+    else:
+        print("\n=== Prompt (ไม่ได้เรียกโมเดล) ===\n" + result["prompt"])
+    print("\n=== Sources ===\n" + json.dumps(result["citations"], indent=2, ensure_ascii=False))
+    print(f"\nค้นมา {len(result['results'])} ชิ้น | ใส่ใน context {len(result['citations'])} ชิ้น "
+          f"| {result['context_tokens']} token")
+
+
+def start_chat(cfg: dict) -> None:
+    try:
+        chat(RagSystem(cfg))
+    except (KeyboardInterrupt, EOFError):
+        print()
 
 
 if __name__ == "__main__":

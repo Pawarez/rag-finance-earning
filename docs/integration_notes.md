@@ -29,22 +29,22 @@ flowchart LR
     class B,C,D,E,F,G,H jay
 ```
 
-สีฟ้าคือของฮีโร่ สีส้มคือ logic ของเจที่ย้ายมา ตัวที่ประกอบทั้งหมดคือ [`src/pipeline.py`](../src/pipeline.py)
+สีฟ้าคือของฮีโร่ สีส้มคือ logic ของเจที่ย้ายมา ตัวที่ประกอบทั้งหมดคือ [`src/rag_system.py`](../src/rag_system.py)
 
 ## 2. ไฟล์ใหม่ มาจากไหน และต่างจากเดิมอย่างไร
 
-ต้นฉบับอยู่ใน `retrieval/experiments/baseline/`
+ต้นฉบับอยู่ใน `archive/retrieval/experiments/baseline/`
 
 | ไฟล์ใหม่ | ต้นฉบับ | เหมือนเดิม | ที่เปลี่ยน |
 |---|---|---|---|
 | [`src/indexing/loader.py`](../src/indexing/loader.py) | `stage02_schema.py` | อ่านทีละบรรทัด, เช็กข้อความว่างและ ID ซ้ำ, บอกบรรทัดที่ผิด | ตรวจด้วย `schemas/chunk.schema.json` แทนคลาส `ChunkMetadata` |
 | [`src/indexing/embedder.py`](../src/indexing/embedder.py) | `stage02_schema.py` | โมเดล MiniLM, เช็กความยาว, ปรับเวกเตอร์ให้ยาว 1 | เลือก GPU ได้, batch 2 เป็น 64, เติมชื่อบริษัทตอนทำเวกเตอร์ |
 | [`src/indexing/vector_store.py`](../src/indexing/vector_store.py) | `stage04_vector_db.py` | ChromaDB แบบ cosine | ดูหัวข้อ 4 |
-| [`src/retrieval/dense/retriever.py`](../src/retrieval/dense/retriever.py) | `stage05_dense_retrieval.py` | **logic ทั้งหมด** | แยกเป็น package และยัง import จาก `src.retrieval.dense` ได้ |
+| [`src/retrieval/dense.py`](../src/retrieval/dense.py) | `stage05_dense_retrieval.py` | **logic ทั้งหมด** | ย้ายการทำเวกเตอร์ของคำถามไป `embedder.py` |
 | [`src/generation/context.py`](../src/generation/context.py) | `stage07_context.py` | ป้าย [S1], เติมตามอันดับและหยุดเมื่อเกินงบ | นับ token ด้วย tokenizer ของ Qwen, เพิ่มลิงก์ SEC |
 | [`src/generation/llm.py`](../src/generation/llm.py) | `stage08_generation.py` | **ข้อความ prompt ทุกตัวอักษร** | ใช้ค่าจาก config และเก็บจำนวน token |
-| [`src/pipeline.py`](../src/pipeline.py) | `stage08_rag.py` | ลำดับการทำงานและหน้าตาผลลัพธ์ | มีคำสั่ง index / ask / run |
-| [`configs/rag.yaml`](../configs/rag.yaml) | `retrieval/configs/baseline.yaml` | โมเดล, งบ 2,048, temperature 0, ปิด think | path, ชื่อ collection และ `top_k` |
+| [`src/rag_system.py`](../src/rag_system.py), [`src/experiment.py`](../src/experiment.py), [`rag.py`](../rag.py) | `stage08_rag.py` | ลำดับการทำงาน | แยกเป็น ตอบคำถาม / รันทั้งชุด / รับคำสั่ง (เดิมรวมอยู่ใน `src/pipeline.py`) |
+| [`configs/rag.yaml`](../configs/rag.yaml) | `archive/retrieval/configs/baseline.yaml` | โมเดล, งบ 2,048, temperature 0, ปิด think | path, ชื่อ collection และ `top_k` |
 
 `requirements.txt` เพิ่ม `pydantic`, `numpy`, `jsonschema`
 
@@ -99,19 +99,18 @@ schema ของเจบังคับ metadata 26 field ถ้าไม่ป
 
 ## 5. วิธีรัน
 
-ใช้ `python rag.py naive` หรือ `python rag.py sentence --llm` เพื่อรันพร้อมวัดผลการค้น ดู [ตำแหน่งผลทดลอง](../experiments/README.md) ส่วนคำสั่งแบบกำหนดชื่อรอบเองใช้ตามด้านล่าง
+ทุกคำสั่งอยู่ใน `rag.py` ดู [ตำแหน่งผลทดลอง](../experiments/README.md)
 
 ```powershell
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m src.pipeline index --chunk-set naive
-.venv\Scripts\python -m src.pipeline ask "What was Microsoft's total revenue in FY2025?" --chunk-set naive
-.venv\Scripts\python -m src.pipeline run --retriever dense --chunk-set naive --run-id c_naive_company_dense_b2048
-.venv\Scripts\python -m src.contracts.check --run experiments/c_naive_company_dense_b2048
-.venv\Scripts\python -m src.evaluation.retrieval_metrics --run experiments/c_naive_company_dense_b2048
+.venv\Scripts\python rag.py index --chunk-set naive
+.venv\Scripts\python rag.py ask "What was Microsoft's total revenue in FY2025?" --chunk-set naive
+.venv\Scripts\python rag.py run --chunk-set naive --run-id my_naive
+.venv\Scripts\python -m src.contracts.check --run experiments/dense/naive/my_naive
 ```
 
 - ใส่ `--no-llm` หลัง `ask` หรือ `run` เพื่อค้นอย่างเดียว ไม่ต้องมี Ollama
-- `index`, `ask` และ `run` ใช้ `retrieval.method` และ `retrieval.chunk_set` ใน `configs/rag.yaml` (ค่าเริ่มต้น `dense` และ `sentence`) โดย `--retriever` และ `--chunk-set` มีผลเฉพาะคำสั่งนั้น
+- `run` ให้คะแนนการค้นให้อัตโนมัติ ทุกคำสั่งใช้ `retrieval.chunk_set` ใน `configs/rag.yaml` ถ้าไม่ใส่ `--chunk-set`
 - เลือกชุดข้อมูลด้วย `naive`, `sentence`, `json`, `markdown`, `csv` หรือ `flat` (plain text) ชื่อเต็มเดิม เช่น `table_aware_sentence` ยังใช้ได้ ระบบใช้ชื่อเต็มกับดัชนีและไฟล์ผลเสมอ
 - ขณะนี้รองรับ Dense เท่านั้น หากเลือก Hybrid หรือเปิดการกรองหรือการจัดอันดับใหม่ ระบบจะแจ้งข้อผิดพลาดก่อนเริ่มงาน
 - ต้องมี `data/processed/` ก่อน ไฟล์นี้ไม่อยู่ใน git เจต้องรับ zip จากฮีโร่หรือสร้างเอง
@@ -137,7 +136,7 @@ Python package ลงครบแล้วใน `.venv` ไม่ต้อง�
 | เส้นทางเรียก Ollama รวมกรณีเรียกแล้วล้มเหลว | ผ่าน (กรณีล้มเหลวทดสอบด้วย Ollama จำลอง) |
 | รันกับ Qwen จริงครบ 197 ข้อ | ล้มเหลว 0 ข้อ |
 | prompt ยาวสุด + คำตอบ 512 token | 2,653 ไม่เกินหน้าต่าง 4,096 |
-| test เดิมของเจ (`retrieval/tests`) | ผ่าน |
+| test เดิมของเจ (`archive/retrieval/tests`) | ผ่าน |
 
 ## 7. ผลรอบแรกกับข้อมูลจริง
 
