@@ -3,6 +3,8 @@ import re
 
 import requests
 
+from src.rag_system import answer
+
 from .context import cited_chunk_ids
 from .llm import generate_answer
 
@@ -20,7 +22,7 @@ def standalone_question(question: str, previous: str, cfg: dict) -> str:
     return generate_answer(prompt, cfg)["answer"].strip() or question
 
 
-def chat(rag) -> None:
+def chat(rag: dict) -> None:
     print("ถาม Qwen ผ่าน RAG ได้เลย  |  /reset เริ่มเรื่องใหม่  |  exit ออก")
     previous = ""
     while True:
@@ -34,10 +36,10 @@ def chat(rag) -> None:
             print("ล้างคำถามก่อนหน้าแล้ว")
             continue
         try:
-            query = standalone_question(question, previous, rag.cfg["generation"])
+            query = standalone_question(question, previous, rag["cfg"]["generation"])
             if query != question:
                 print(f"ค้นหา> {query}")
-            result = rag.answer(query)
+            result = answer(rag, query)
         except (ValueError, requests.RequestException) as exc:
             print(f"ถามไม่สำเร็จ ลองอีกครั้งได้ครับ ({exc})")
             continue

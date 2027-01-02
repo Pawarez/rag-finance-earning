@@ -17,7 +17,7 @@ from pathlib import Path
 from src.evaluation import retrieval_metrics
 from src.generation.context import cited_chunk_ids
 from src.indexing.vector_store import HNSW
-from src.rag_system import RagSystem
+from src.rag_system import answer, load_rag
 
 
 def run_experiment(cfg: dict, use_llm: bool, run_id: str | None = None,
@@ -33,7 +33,7 @@ def run_experiment(cfg: dict, use_llm: bool, run_id: str | None = None,
         raise SystemExit(f"{folder} มีผลอยู่แล้ว ใช้ชื่ออื่น หรือใส่ --overwrite")
 
     questions = read_questions(cfg["data"]["questions"])
-    rag = RagSystem(cfg, use_llm)
+    rag = load_rag(cfg, use_llm)
 
     folder.mkdir(parents=True, exist_ok=True)
     save_run_config(folder, describe_run(rag, run_id, experiment))
@@ -70,9 +70,9 @@ def read_questions(path: str) -> list[dict]:
 
 
 # ---------- บันทึกผล (รูปแบบตาม schemas/run_config และ schemas/prediction) ----------
-def describe_run(rag: RagSystem, run_id: str, experiment: str) -> dict:
+def describe_run(rag: dict, run_id: str, experiment: str) -> dict:
     """จดทุกค่าที่มีผลต่อคะแนน เพื่อให้รันซ้ำและเทียบกันได้"""
-    cfg = rag.cfg
+    cfg = rag["cfg"]
     retrieval, embedding, context = cfg["retrieval"], cfg["embedding"], cfg["context"]
     filter_ticker = bool(retrieval.get("filter_ticker"))
     filter_year = bool(retrieval.get("filter_year"))
@@ -86,20 +86,22 @@ def describe_run(rag: RagSystem, run_id: str, experiment: str) -> dict:
         "metadata_filter": filter_ticker or filter_year,
         "filter_ticker": filter_ticker,
         "filter_year": filter_year,
+        "year_bonus": retrieval.get("year_bonus", 0),
+        "company_bonus": retrieval.get("company_bonus", 0),
         "context_token_budget": context["max_evidence_tokens"],
         "budget_tokenizer": context["tokenizer"],
-        "llm_model": cfg["generation"]["model"] if rag.use_llm else None,
+        "llm_model": cfg["generation"]["model"] if rag["use_llm"] else None,
         "benchmark_split": "all",
-        "chunks_dataset_sha256": rag.chunks_sha,
+        "chunks_dataset_sha256": rag["chunks_sha"],
         "benchmark_sha256": hashlib.sha256(Path(cfg["data"]["questions"]).read_bytes()).hexdigest(),
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "notes": f"embedding company_prefix={embedding['company_prefix']}",
         "company_prefix": embedding["company_prefix"],
         "context_header": context["header"],
-        "collection": rag.collection.name,
-        "verified_chunk_count": rag.collection.count(),
+        "collection": rag["collection"].name,
+        "verified_chunk_count": rag["collection"].count(),
         "hnsw": HNSW,
-        "query_device": str(rag.model.device),
+        "query_device": str(rag["model"].device),
     }
 
 
@@ -108,12 +110,12 @@ def save_run_config(folder: Path, config: dict) -> None:
     (folder / "config.json").write_text(text + "\n", encoding="utf-8")
 
 
-def save_predictions(folder: Path, rag: RagSystem, questions: list[dict]) -> None:
+def save_predictions(folder: Path, rag: dict, questions: list[dict]) -> None:
     """เขียนทีละข้อ ถ้าหยุดกลางทาง ข้อที่ทำไปแล้วยังอยู่"""
     failed = 0
     with (folder / "predictions.jsonl").open("w", encoding="utf-8", newline="\n") as file:
         for number, question in enumerate(questions, start=1):
-            prediction = to_prediction(question["question_id"], rag.answer(question["question"]))
+            prediction = to_prediction(question["question_id"], answer(rag, question["question"]))
             failed += "error" in prediction
             file.write(json.dumps(prediction, ensure_ascii=False) + "\n")
             file.flush()
@@ -127,7 +129,7 @@ def to_prediction(question_id: str, result: dict) -> dict:
     prediction = {
         "question_id": question_id,
         "ranked_chunks": [chunk["chunk_id"] for chunk in result["results"]],
-        "scores": [round(chunk["similarity"], 6) for chunk in result["results"]],
+        "scores": [round(chunk["score"], 6) for chunk in result["results"]],
         "context_chunks": [source["chunk_id"] for source in result["citations"].values()],
         "context_tokens": result["context_tokens"],
         "retrieval_ms": round(result["retrieval_ms"], 2),

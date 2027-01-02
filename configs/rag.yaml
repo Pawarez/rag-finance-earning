@@ -1,4 +1,4 @@
-# ตั้งค่า RAG (ปรับจาก archive/retrieval/configs/baseline.yaml ของเจ) path ทุกอันนับจาก root ของ repo
+# ตั้งค่า RAG (ปรับจาก baseline.yaml เดิมของเจ) path ทุกอันนับจาก root ของ repo
 data:
   chunks: data/processed/chunks_{chunk_set}.jsonl
   questions: data/benchmark/questions.jsonl   # มีแค่คำถาม ห้ามชี้ไปที่ gold.jsonl
@@ -14,6 +14,9 @@ retrieval:
   method: dense           # hybrid ยังไม่เปิดใช้งาน
   chunk_set: sentence     # naive, sentence, json, markdown, csv, flat (plain text)
   top_k: 50               # จำนวนอันดับที่ดึงมาให้เลือกเติม ไม่ใช่จำนวนชิ้นใน prompt
+  # metadata boosting: บวกคะแนนให้ชิ้นที่ตรงกับคำถาม แล้วเรียงใหม่ใน top_k เดิม (0 = ปิด)
+  year_bonus: 0.1         # ปีของเล่ม (fiscal_year) ตรงกับปีในคำถาม (จูนด้วย src/evaluation/compare_boost.py)
+  company_bonus: 0        # ticker ตรงกับบริษัทในคำถาม
   # เตรียมไว้สำหรับการทดลองในอนาคต ตอนนี้ต้องปิดทั้งสามตัว
   filter_year: false
   filter_ticker: false

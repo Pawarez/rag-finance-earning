@@ -18,7 +18,7 @@ from src.config import load_config
 from src.experiment import run_experiment
 from src.generation.chat import chat
 from src.indexing.build import build_index
-from src.rag_system import RagSystem
+from src.rag_system import answer, load_rag
 from src.retrieval import get_retriever
 
 
@@ -35,7 +35,7 @@ def main(argv=None):
     if args.command == "index":
         build_index(cfg)
     elif args.command == "ask":
-        ask(RagSystem(cfg, use_llm=not args.no_llm), args.question)
+        ask(load_rag(cfg, use_llm=not args.no_llm), args.question)
     elif args.command == "chat":
         start_chat(cfg)
     elif args.command == "run":
@@ -60,8 +60,8 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def ask(rag: RagSystem, question: str) -> None:
-    result = rag.answer(question)
+def ask(rag: dict, question: str) -> None:
+    result = answer(rag, question)
     if "error" in result:
         raise SystemExit(f"เรียกโมเดลไม่สำเร็จ: {result['error']}")
     print("=== Question ===\n" + question)
@@ -76,7 +76,7 @@ def ask(rag: RagSystem, question: str) -> None:
 
 def start_chat(cfg: dict) -> None:
     try:
-        chat(RagSystem(cfg))
+        chat(load_rag(cfg))
     except (KeyboardInterrupt, EOFError):
         print()
 

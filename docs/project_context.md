@@ -56,11 +56,12 @@ chunk มี 6 ชุด: `naive` (ตัดทุก 200 token ไม่สน�
 หัวใจของระบบ (ย่อจาก `src/rag_system.py`):
 
 ```python
-def answer(self, question):
-    chunks = self.search(question)                             # 1. ค้นชิ้นที่เกี่ยวข้อง
-    context, citations, n_tokens = self.make_context(chunks)   # 2. เลือกใส่จนเต็มงบ token
-    prompt = build_prompt(question, context)                   # 3. ประกอบคำสั่ง
-    return self.ask_llm(prompt)                                # 4. ให้โมเดลตอบ
+def answer(rag, question):                                    # rag = dict ที่ได้จาก load_rag(cfg)
+    chunks = search(rag, question)                            # 1. ค้นชิ้นที่เกี่ยวข้อง
+    chunks = apply_boost(rag, question, chunks)               #    ดันชิ้นที่ปีตรงขึ้นมา (โบนัสปี 0.1)
+    context, citations, n_tokens = make_context(rag, chunks)  # 2. เลือกใส่จนเต็มงบ token
+    prompt = build_prompt(question, context)                  # 3. ประกอบคำสั่ง
+    return ask_llm(rag, prompt)                               # 4. ให้โมเดลตอบ
 ```
 
 | ไฟล์ | หน้าที่ |
