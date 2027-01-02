@@ -1,0 +1,33 @@
+{
+  "n_questions": 91,
+  "n_excluded_from_time": 4,
+  "context_tokens": {
+    "mean": 3956.1,
+    "median": 3973,
+    "p95": 4086
+  },
+  "input_tokens": {
+    "mean": 4065.0,
+    "median": 4082,
+    "p95": 4194
+  },
+  "output_tokens": {
+    "mean": 230.1,
+    "median": 194,
+    "p95": 512
+  },
+  "retrieval_ms": {
+    "mean": 140.9,
+    "median": 33.4,
+    "p95": 107.2
+  },
+  "total_ms": {
+    "mean": 4182.8,
+    "median": 3625.2,
+    "p95": 7405.8
+  },
+  "python_ram_peak_mb": 716,
+  "llm_vram_mb": 1635,
+  "llm_total_mb": 1635,
+  "llm_ram_peak_mb": 3012
+}
