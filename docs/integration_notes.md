@@ -33,7 +33,8 @@ flowchart LR
 
 ## 2. ไฟล์ใหม่ มาจากไหน และต่างจากเดิมอย่างไร
 
-ต้นฉบับอยู่ใน `archive/retrieval/experiments/baseline/`
+ต้นฉบับเคยอยู่ใน `archive/retrieval/experiments/baseline/` ลบออกแล้วเมื่อ 2 ม.ค. 2027 ดูย้อนหลังได้จาก git ที่ commit `67f7571` เช่น
+`git show 67f7571:archive/retrieval/experiments/baseline/stage05_dense_retrieval.py`
 
 | ไฟล์ใหม่ | ต้นฉบับ | เหมือนเดิม | ที่เปลี่ยน |
 |---|---|---|---|
@@ -44,7 +45,7 @@ flowchart LR
 | [`src/generation/context.py`](../src/generation/context.py) | `stage07_context.py` | ป้าย [S1], เติมตามอันดับและหยุดเมื่อเกินงบ | นับ token ด้วย tokenizer ของ Qwen, เพิ่มลิงก์ SEC |
 | [`src/generation/llm.py`](../src/generation/llm.py) | `stage08_generation.py` | **ข้อความ prompt ทุกตัวอักษร** | ใช้ค่าจาก config และเก็บจำนวน token |
 | [`src/rag_system.py`](../src/rag_system.py), [`src/experiment.py`](../src/experiment.py), [`rag.py`](../rag.py) | `stage08_rag.py` | ลำดับการทำงาน | แยกเป็น ตอบคำถาม / รันทั้งชุด / รับคำสั่ง (เดิมรวมอยู่ใน `src/pipeline.py`) |
-| [`configs/rag.yaml`](../configs/rag.yaml) | `archive/retrieval/configs/baseline.yaml` | โมเดล, งบ 2,048, temperature 0, ปิด think | path, ชื่อ collection และ `top_k` |
+| [`configs/rag.yaml`](../configs/rag.yaml) | `baseline.yaml` (ใน `archive/retrieval/configs/` ที่ commit `67f7571`) | โมเดล, งบ 2,048, temperature 0, ปิด think | path, ชื่อ collection และ `top_k` |
 
 `requirements.txt` เพิ่ม `pydantic`, `numpy`, `jsonschema`
 
@@ -95,7 +96,7 @@ schema ของเจบังคับ metadata 26 field ถ้าไม่ป
 | `top_k` 5 เป็น 50 | ถ้าดึงแค่ 5 ชิ้น งบ 2,048 จะไม่เต็มและเทียบสองชุดไม่ได้ ตัวกำหนดจำนวนชิ้นจึงเป็นงบ |
 | ให้คะแนน | ใช้ `retrieval_metrics.py` ของฮีโร่ เพราะตัวเลขเดียวกันอยู่ในหลายเล่ม เจอชิ้นใดก็พอ ส่วน `stage06` นับว่าต้องเจอทุกชิ้น |
 
-ไฟล์ `stage01`–`stage08` เดิมยังใช้กับ mock ได้เหมือนเดิม แต่อ่านข้อมูลจริงของฮีโร่ไม่ได้
+ไฟล์ `stage01`–`stage08` เดิมใช้ได้กับ mock เท่านั้น อ่านข้อมูลจริงของฮีโร่ไม่ได้ จึงลบออกแล้ว (ดูหัวข้อ 2)
 
 ## 5. วิธีรัน
 
@@ -136,7 +137,7 @@ Python package ลงครบแล้วใน `.venv` ไม่ต้อง�
 | เส้นทางเรียก Ollama รวมกรณีเรียกแล้วล้มเหลว | ผ่าน (กรณีล้มเหลวทดสอบด้วย Ollama จำลอง) |
 | รันกับ Qwen จริงครบ 197 ข้อ | ล้มเหลว 0 ข้อ |
 | prompt ยาวสุด + คำตอบ 512 token | 2,653 ไม่เกินหน้าต่าง 4,096 |
-| test เดิมของเจ (`archive/retrieval/tests`) | ผ่าน |
+| test เดิมของเจ (ลบออกแล้วพร้อม `archive/`) | ผ่านตอนรวมโค้ด |
 
 ## 7. ผลรอบแรกกับข้อมูลจริง
 

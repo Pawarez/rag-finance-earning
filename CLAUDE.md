@@ -79,7 +79,6 @@ src/generation/ context (งบ token + ป้าย [S1]), llm (Ollama)
 rag.py          ทางเข้าเดียว: index / ask / chat / run ตั้งค่าใน configs/rag.yaml
 src/config.py   อ่าน config · src/rag_system.py ต่อทุกขั้นของ RAG · src/experiment.py รันทั้งชุดและบันทึกผล
                 (อธิบายทีละขั้นใน docs/how_rag_works.md)
-archive/retrieval/  ต้นฉบับการทดลองของเจ (ใช้ mock) เก็บไว้ ห้ามแก้หรือลบ
 experiments/    ผลรอบทดลอง (อยู่ใน git)
 configs/        ingestion.yaml (เลือก Item, fallback, stop_patterns, ขนาด chunk, รูปแบบตาราง), benchmark.yaml (metric, จำนวนคำถาม)
 ```
