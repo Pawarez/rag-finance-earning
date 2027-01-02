@@ -1,0 +1,50 @@
+{
+  "n_questions": 91,
+  "n_answerable": 91,
+  "correct": 53,
+  "accuracy": 0.5824,
+  "n_with_evidence": 65,
+  "accuracy_with_evidence": 0.8,
+  "n_unanswerable": 0,
+  "refused_correctly": 0,
+  "outcomes": {
+    "correct": 53,
+    "evidence_missing": 25,
+    "miscalculated": 5,
+    "wrong_value": 4,
+    "cut_off": 3,
+    "refused": 1
+  },
+  "correct_with_evidence_cited": 51,
+  "hit_output_limit": 6,
+  "by_question_type": {
+    "change": {
+      "n": 10,
+      "correct": 2
+    },
+    "cross_company": {
+      "n": 5,
+      "correct": 2
+    },
+    "free_cash_flow": {
+      "n": 5,
+      "correct": 0
+    },
+    "growth": {
+      "n": 10,
+      "correct": 4
+    },
+    "lookup": {
+      "n": 46,
+      "correct": 36
+    },
+    "margin": {
+      "n": 10,
+      "correct": 5
+    },
+    "multi_year": {
+      "n": 5,
+      "correct": 4
+    }
+  }
+}
