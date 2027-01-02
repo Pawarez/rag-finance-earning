@@ -23,14 +23,14 @@ retrieval:
   reranking: false
 context:
   header: source # label = [S1], company = เพิ่มบริษัท, source = เพิ่มปีรายงานและหน่วยตารางที่มี
-  max_evidence_tokens: 2048   # งบของเจ
+  max_evidence_tokens: 4096   # งบหลัก ตัวเทียบแบบประหยัดคือ 2048 (ใช้คู่กับ context_window 4096)
   tokenizer: Qwen/Qwen3.5-2B  # ต้องตรงกับ generation.model
 generation:
   model: qwen3.5:2b-q4_K_M
   host: http://127.0.0.1:11434
   temperature: 0
   think: false
-  context_window: 4096
+  context_window: 6144    # ต้องมากกว่า งบ context + คำสั่งราว 110 token + คำตอบ 512 token
   max_output_tokens: 512
   timeout_seconds: 180
   unload_every: 25        # ตอนรันทั้งชุด: ปล่อยโมเดลทุกกี่ข้อ เพื่อคืน RAM (0 = ไม่ปล่อย)
