@@ -23,7 +23,7 @@ BONUSES = (0, 0.01, 0.02, 0.03, 0.05, 0.1, 0.2)
 TUNE_METRIC = "recall@budget"  # หลักฐานที่ LLM ได้อ่านจริง
 METRICS = ("recall@3", "recall@5", "recall@10", "recall@budget")
 SEED = 0
-OUTPUT = Path("experiments/boost/sentence_b2048.json")
+FOLDER = Path("experiments/boost")
 
 
 def main() -> None:
@@ -51,9 +51,12 @@ def main() -> None:
         "tune_grid": [{"year_bonus": y, "company_bonus": c, TUNE_METRIC: average(scores[y, c], tune_ids, TUNE_METRIC)}
                       for y, c in scores],
     }
-    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
-    OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # ชื่อไฟล์บอกงบ token เพื่อไม่ให้ผลของงบหนึ่งเขียนทับอีกงบ
+    output = FOLDER / f"sentence_b{rag['cfg']['context']['max_evidence_tokens']}.json"
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print_report(report)
+    print(f"\nบันทึกที่ {output}")
 
 
 def split_questions(gold: list[dict]) -> tuple[list[str], list[str]]:
@@ -137,7 +140,6 @@ def print_report(report: dict) -> None:
     for name, m in report["methods"].items():
         print(f"  {name}: ดีขึ้น {m['test_better']} แย่ลง {m['test_worse']} ข้อ | "
               f"ค้น {m['search_ms_median']:.1f} ms (เฉพาะ boost {m['boost_ms_median']:.2f} ms)")
-    print(f"\nบันทึกที่ {OUTPUT}")
 
 
 if __name__ == "__main__":
