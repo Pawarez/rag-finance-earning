@@ -104,6 +104,8 @@ def test_run_saves_and_scores(name, short, expected_experiment, use_llm, config,
     score = Mock()
     monkeypatch.setattr(experiment, "load_rag", fake_load_rag)
     monkeypatch.setattr(experiment, "answer", fake_answer)
+    monkeypatch.setattr(experiment, "save_resources", Mock())
+    monkeypatch.setattr(experiment, "answer_metrics", Mock())
     monkeypatch.setattr(experiment.retrieval_metrics, "main", score)
     command = ["run", "--config", config(), "--chunk-set", name] + ([] if use_llm else ["--no-llm"])
     rag.main(command)
@@ -124,6 +126,8 @@ def test_run_saves_and_scores(name, short, expected_experiment, use_llm, config,
 def test_run_refuses_to_overwrite(config, monkeypatch):
     monkeypatch.setattr(experiment, "load_rag", fake_load_rag)
     monkeypatch.setattr(experiment, "answer", fake_answer)
+    monkeypatch.setattr(experiment, "save_resources", Mock())
+    monkeypatch.setattr(experiment, "answer_metrics", Mock())
     monkeypatch.setattr(experiment.retrieval_metrics, "main", Mock())
     command = ["run", "--config", config(), "--run-id", "same", "--no-llm"]
     rag.main(command)

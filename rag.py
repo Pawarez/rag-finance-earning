@@ -3,7 +3,7 @@
 #     python rag.py index                    สร้างดัชนี (ทำครั้งเดียวต่อชุด chunk)
 #     python rag.py ask "What was ...?"      ถามหนึ่งข้อ
 #     python rag.py chat                     ถามต่อเนื่อง พิมพ์ exit เพื่อออก
-#     python rag.py run                      รันคำถามทั้งชุดและให้คะแนนการค้น
+#     python rag.py run                      รันคำถามทั้งชุดและให้คะแนน
 #
 # ตัวเลือกที่ใช้บ่อย
 #     --chunk-set naive    เปลี่ยนชุด chunk (naive, sentence, markdown, csv, json, flat)
@@ -44,7 +44,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="ระบบ RAG ถาม-ตอบจากงบการเงิน 10-K")
     commands = parser.add_subparsers(dest="command", required=True)
     descriptions = {"index": "สร้างดัชนี (ทำครั้งเดียวต่อชุด chunk)", "ask": "ถามหนึ่งข้อ",
-                    "chat": "ถามต่อเนื่อง พิมพ์ exit เพื่อออก", "run": "รันคำถามทั้งชุดและให้คะแนนการค้น"}
+                    "chat": "ถามต่อเนื่อง พิมพ์ exit เพื่อออก", "run": "รันคำถามทั้งชุดและให้คะแนน"}
     for name, description in descriptions.items():
         command = commands.add_parser(name, help=description, description=description)
         command.add_argument("--config", default="configs/rag.yaml")

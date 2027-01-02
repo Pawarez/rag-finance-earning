@@ -1,10 +1,12 @@
-# รันคำถามทั้งชุด บันทึกผล แล้วให้คะแนนการค้น
+# รันคำถามทั้งชุด บันทึกผล แล้วให้คะแนนการค้นและคำตอบ
 #
 # ผลอยู่ใน experiments/{วิธีค้น}/{ชุด chunk}/{run_id}/
 #   config.json              ตั้งค่าอะไรไว้
 #   predictions.jsonl        ผลของแต่ละคำถาม
 #   retrieval_scores.csv     คะแนนรายข้อ
 #   retrieval_summary.json   คะแนนรวม
+#   answer_summary.json      คะแนนคำตอบ (answer_scores.csv = รายข้อ)
+#   resources.json           token เวลา RAM และ VRAM
 #
 # ไฟล์นี้อ่านแค่คำถาม ไม่ส่งเฉลยเข้าระบบ RAG (เฉลยใช้ตอนให้คะแนนเท่านั้น)
 import hashlib
@@ -12,7 +14,8 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 
-from src.evaluation import retrieval_metrics
+from src.evaluation import answer_metrics, retrieval_metrics
+from src.evaluation.resources import save_resources
 from src.generation.context import cited_chunk_ids
 from src.indexing.vector_store import HNSW
 from src.rag_system import answer, load_rag
@@ -36,7 +39,10 @@ def run_experiment(cfg: dict, use_llm: bool, run_id: str | None = None,
     folder.mkdir(parents=True, exist_ok=True)
     save_run_config(folder, describe_run(rag, run_id, experiment))
     save_predictions(folder, rag, questions)
+    save_resources(folder, cfg, use_llm)
     score_retrieval(folder, cfg)
+    if use_llm:
+        answer_metrics.print_summary(answer_metrics.score_run(folder))
     return folder
 
 
@@ -88,6 +94,8 @@ def describe_run(rag: dict, run_id: str, experiment: str) -> dict:
         "company_bonus": retrieval.get("company_bonus", 0),
         "context_token_budget": context["max_evidence_tokens"],
         "budget_tokenizer": context["tokenizer"],
+        "context_window": cfg["generation"].get("context_window"),
+        "max_output_tokens": cfg["generation"].get("max_output_tokens"),
         "llm_model": cfg["generation"]["model"] if rag["use_llm"] else None,
         "benchmark_split": "all",
         "chunks_dataset_sha256": rag["chunks_sha"],
