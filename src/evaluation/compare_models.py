@@ -9,7 +9,7 @@ import json
 import random
 import subprocess
 import time
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean, median
 
@@ -23,6 +23,7 @@ from src.generation.llm import build_prompt, check_ollama, generate_answer, unlo
 FOLDER = Path("experiments/models/evidence_only")
 SEED = 0
 N_LOOKUP, N_OTHER = 6, 4  # lookup 6 ข้อ + อีก 6 ประเภท ประเภทละ 4 ข้อ = 30
+SKILLS = {"lookup": "read", "multi_year": "read", "cross_company": "compare"}  # ประเภทที่เหลือต้องคำนวณ
 # ถ้าตัวเลขเดียวกันอยู่หลายตาราง ให้หยิบจากงบหลักก่อน
 STATEMENT_ORDER = ("income_statement", "balance_sheet", "cash_flow", "comprehensive_income", "equity", "other")
 
@@ -94,24 +95,25 @@ def run_model(model: str, tasks: list[dict], cfg: dict) -> dict:
     path = FOLDER / (model.replace(":", "_").replace("/", "_") + ".jsonl")
     path.unlink(missing_ok=True)
     unload_model(settings)
+    wait_for_free_gpu()
     vram_before = gpu_memory_mb()
 
     rows = []
     for number, task in enumerate(tasks):
         if number and number % settings["unload_every"] == 0:
             unload_model(settings)
+            wait_for_free_gpu()
         start = time.perf_counter()
         result = generate_answer(task["prompt"], settings)  # ถ้าล้มเหลวให้หยุดเลย ไม่นับเป็นตอบผิด
         total_ms = round((time.perf_counter() - start) * 1000, 1)
         row = score_answer(task, result, settings["max_output_tokens"])
         row |= {"first_after_load": number % settings["unload_every"] == 0, "total_ms": total_ms,
-                "gpu_used_mb": gpu_memory_mb(), "llm_ram_mb": llm_ram_mb()}
+                "gpu_used_mb": gpu_memory_mb(), "llm_ram_mb": llm_ram_mb()} | ollama_memory(settings)
         append_line(path, row)
         rows.append(row)
-    memory = ollama_memory(settings)
     unload_model(settings)
 
-    report = summarize(model, rows, memory, vram_before)
+    report = summarize(model, rows, vram_before, settings["context_window"])
     path.with_suffix(".summary.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return report
 
@@ -125,22 +127,43 @@ def score_answer(task: dict, result: dict, output_limit: int) -> dict:
                                "expected_answer": task["gold"]["expected_answer"]}
 
 
-def summarize(model: str, rows: list[dict], memory: dict, vram_before: int | None) -> dict:
+def summarize(model: str, rows: list[dict], vram_before: int | None, context_window: int) -> dict:
     timed = [r["total_ms"] for r in rows if not r["first_after_load"]]  # ไม่นับข้อที่รวมเวลาโหลดโมเดล
-    by_type, outcomes = defaultdict(lambda: [0, 0]), defaultdict(int)
-    for row in rows:
-        by_type[row["question_type"]][0] += row["correct"]
-        by_type[row["question_type"]][1] += 1
-        outcomes[row["outcome"]] += 1
+    outcomes = Counter(row["outcome"] for row in rows)
     return {
         "model": model, "n_questions": len(rows), "correct": sum(r["correct"] for r in rows),
-        "correct_by_type": {name: f"{right}/{total}" for name, (right, total) in by_type.items()},
+        "correct_by_skill": count_correct(rows, lambda r: SKILLS.get(r["question_type"], "calculate")),
+        "correct_by_type": count_correct(rows, lambda r: r["question_type"]),
         "outcomes": dict(outcomes),
-        "mean_ms": round(mean(timed)), "median_ms": round(median(timed)), "max_ms": round(max(timed)),
+        "context_window": context_window, "mean_ms": round(mean(timed)), "median_ms": round(median(timed)), "max_ms": round(max(timed)),
         "mean_output_tokens": round(mean(r["output_tokens"] for r in rows)),
         "gpu_used_before_mb": vram_before, "gpu_used_peak_mb": max(r["gpu_used_mb"] or 0 for r in rows),
-        "llm_ram_peak_mb": max(r["llm_ram_mb"] or 0 for r in rows), **memory,
+        "llm_ram_peak_mb": max(r["llm_ram_mb"] or 0 for r in rows),
+        # total มากกว่า vram = บางส่วนของโมเดลล้นไปอยู่ฝั่ง CPU
+        "llm_vram_mb": max(r["llm_vram_mb"] or 0 for r in rows), "llm_total_mb": max(r["llm_total_mb"] or 0 for r in rows),
+        "n_on_cpu_partly": sum((r["llm_total_mb"] or 0) > (r["llm_vram_mb"] or 0) for r in rows),
     }
+
+
+def count_correct(rows: list[dict], group_of) -> dict:
+    # เช่น {"read": "9/10", "calculate": "10/16"}
+    groups = defaultdict(list)
+    for row in rows:
+        groups[group_of(row)].append(row["correct"])
+    return {name: f"{sum(results)}/{len(results)}" for name, results in groups.items()}
+
+
+def wait_for_free_gpu(wait_seconds: int = 30) -> None:
+    # หลัง unload VRAM จะคืนช้ากว่าที่ Ollama บอก ถ้าโหลดต่อทันที Ollama อาจคิดว่าที่ไม่พอแล้วย้ายงานไป CPU
+    lowest = gpu_memory_mb()
+    steady = 0
+    for _ in range(wait_seconds):
+        if lowest is None or steady >= 3:  # ไม่ลดลงอีก 3 วินาทีติดกัน = คืนหมดแล้ว
+            return
+        time.sleep(1)
+        now = gpu_memory_mb()
+        steady = steady + 1 if now >= lowest - 20 else 0
+        lowest = min(lowest, now)
 
 
 def gpu_memory_mb() -> int | None:
