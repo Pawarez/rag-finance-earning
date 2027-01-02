@@ -1,13 +1,11 @@
-"""
-สร้างและเปิดดัชนี: ไฟล์ chunk -> เวกเตอร์ -> ChromaDB
-"""
+# สร้างและเปิดดัชนี: ไฟล์ chunk -> เวกเตอร์ -> ChromaDB
 from src.indexing.embedder import encode_chunks, load_model
 from src.indexing.loader import chunk_file_identity, load_chunks
 from src.indexing.vector_store import create_index, find_index, index_settings, open_client
 
 
 def open_index(cfg: dict):
-    """คืน (ดัชนี, sha256 ของไฟล์ chunk) ดัชนีเป็น None ถ้ายังไม่มีหรือไม่ตรงกับไฟล์ปัจจุบัน"""
+    # คืน (ดัชนี, sha256 ของไฟล์ chunk) ดัชนีเป็น None ถ้ายังไม่มีหรือไม่ตรงกับไฟล์ปัจจุบัน
     name = cfg["retrieval"]["chunk_set"]
     sha, ids = chunk_file_identity(cfg["data"]["chunks"], name)
     client = open_client(cfg["index"]["path"])
@@ -15,7 +13,7 @@ def open_index(cfg: dict):
 
 
 def build_index(cfg: dict) -> None:
-    """สร้างดัชนีใหม่ ถ้ามีอันที่ตรงกับไฟล์ปัจจุบันอยู่แล้วจะไม่ทำซ้ำ"""
+    # สร้างดัชนีใหม่ ถ้ามีอันที่ตรงกับไฟล์ปัจจุบันอยู่แล้วจะไม่ทำซ้ำ
     name, path, embedding = cfg["retrieval"]["chunk_set"], cfg["data"]["chunks"], cfg["embedding"]
     collection, sha = open_index(cfg)
     if collection is not None:

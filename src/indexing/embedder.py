@@ -1,13 +1,11 @@
-"""
-แปลงข้อความเป็นเวกเตอร์ 384 มิติด้วย MiniLM
-ข้อความที่ความหมายใกล้กันจะได้เวกเตอร์ที่ใกล้กัน
-"""
+# แปลงข้อความเป็นเวกเตอร์ 384 มิติด้วย MiniLM
+# ข้อความที่ความหมายใกล้กันจะได้เวกเตอร์ที่ใกล้กัน
 import numpy as np
 from sentence_transformers import SentenceTransformer
 
 
 def load_model(name: str, device: str = "auto") -> SentenceTransformer:
-    """device = auto ให้เลือก GPU เองถ้ามี"""
+    # device = auto ให้เลือก GPU เองถ้ามี
     return SentenceTransformer(name, device=None if device == "auto" else device)
 
 
@@ -38,10 +36,8 @@ def encode_chunks(chunks, model, batch_size: int = 64, company_prefix: bool = Fa
 
 
 def embedding_text(chunk, company_prefix: bool) -> str:
-    """
-    เติมชื่อบริษัทหน้าข้อความที่ยังไม่มี เพราะ chunk ส่วนใหญ่ไม่ได้บอกว่าเป็นของบริษัทไหน
-    ใช้ทำเวกเตอร์เท่านั้น ข้อความที่โมเดลอ่านไม่เปลี่ยน และไม่เติมปีเพราะปีเป็นสิ่งที่จะทดลอง
-    """
+    # เติมชื่อบริษัทหน้าข้อความที่ยังไม่มี เพราะ chunk ส่วนใหญ่ไม่ได้บอกว่าเป็นของบริษัทไหน
+    # ใช้ทำเวกเตอร์เท่านั้น ข้อความที่โมเดลอ่านไม่เปลี่ยน และไม่เติมปีเพราะปีเป็นสิ่งที่จะทดลอง
     if not company_prefix:
         return chunk.text
     name = f"{chunk.metadata['company']} ({chunk.metadata['ticker']})"
@@ -53,7 +49,7 @@ def count_tokens(text: str, model) -> int:
 
 
 def are_unit_vectors(vectors) -> bool:
-    """ไม่มีค่าเสีย และทุกเวกเตอร์ยาว 1 (จำเป็นต่อการเทียบแบบ cosine)"""
+    # ไม่มีค่าเสีย และทุกเวกเตอร์ยาว 1 (จำเป็นต่อการเทียบแบบ cosine)
     if vectors.ndim != 2 or not vectors.size:
         return False
     lengths = np.linalg.norm(vectors, axis=1)

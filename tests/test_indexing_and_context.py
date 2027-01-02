@@ -1,4 +1,4 @@
-"""Regression checks for the integrated Dense pipeline, without model downloads."""
+# Regression checks for the integrated Dense pipeline, without model downloads.
 from types import SimpleNamespace
 
 import chromadb

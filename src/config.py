@@ -1,4 +1,4 @@
-"""อ่าน configs/rag.yaml แล้วเติมชื่อชุด chunk ให้พร้อมใช้"""
+# อ่าน configs/rag.yaml แล้วเติมชื่อชุด chunk ให้พร้อมใช้
 from pathlib import Path
 
 import yaml
@@ -9,7 +9,7 @@ PLAIN_TEXT_NAMES = ("plain", "plain_text", "plain-text", "plain text")
 
 
 def load_config(path: str, chunk_set: str | None = None) -> dict:
-    """ถ้าไม่ระบุ chunk_set ให้ใช้ค่าใน config"""
+    # ถ้าไม่ระบุ chunk_set ให้ใช้ค่าใน config
     cfg = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
     name = full_chunk_set_name(chunk_set or cfg["retrieval"]["chunk_set"])
     cfg["retrieval"]["chunk_set"] = name
@@ -18,7 +18,7 @@ def load_config(path: str, chunk_set: str | None = None) -> dict:
 
 
 def full_chunk_set_name(name: str) -> str:
-    """sentence -> table_aware_sentence ส่วน naive ใช้ชื่อเดิม"""
+    # sentence -> table_aware_sentence ส่วน naive ใช้ชื่อเดิม
     if name == "naive":
         return name
     short = name.removeprefix("table_aware_")

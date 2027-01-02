@@ -1,6 +1,4 @@
-"""
-สร้าง prompt และเรียกโมเดลผ่าน Ollama
-"""
+# สร้าง prompt และเรียกโมเดลผ่าน Ollama
 import requests
 
 
@@ -23,7 +21,7 @@ Answer:"""
 
 
 def check_ollama(cfg: dict) -> None:
-    """เช็กก่อนเริ่มว่า Ollama เปิดอยู่และมีโมเดลแล้ว ไม่งั้นบอกวิธีแก้"""
+    # เช็กก่อนเริ่มว่า Ollama เปิดอยู่และมีโมเดลแล้ว ไม่งั้นบอกวิธีแก้
     try:
         r = requests.get(f"{cfg['host']}/api/tags", timeout=5)
         r.raise_for_status()
@@ -34,7 +32,7 @@ def check_ollama(cfg: dict) -> None:
 
 
 def generate_answer(prompt: str, cfg: dict) -> dict:
-    """คืน answer, input_tokens, output_tokens"""
+    # คืน answer, input_tokens, output_tokens
     response = requests.post(
         f"{cfg['host']}/api/generate",
         json={

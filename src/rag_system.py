@@ -1,10 +1,8 @@
-"""
-หัวใจของระบบ: คำถาม -> ค้นและเรียงใหม่ -> เลือก context -> ประกอบ prompt -> โมเดลตอบ
-
-ใช้งาน
-    rag = load_rag(cfg)              โหลดดัชนีและโมเดลครั้งเดียว
-    result = answer(rag, "คำถาม")    ถามกี่ครั้งก็ได้
-"""
+# หัวใจของระบบ: คำถาม -> ค้นและเรียงใหม่ -> เลือก context -> ประกอบ prompt -> โมเดลตอบ
+#
+# ใช้งาน
+#     rag = load_rag(cfg)              โหลดดัชนีและโมเดลครั้งเดียว
+#     result = answer(rag, "คำถาม")    ถามกี่ครั้งก็ได้
 import time
 
 import requests
@@ -18,7 +16,7 @@ from src.retrieval.boost import boost
 
 
 def load_rag(cfg: dict, use_llm: bool = True) -> dict:
-    """โหลดของที่ใช้ซ้ำทุกคำถาม แล้วคืนเป็น dict เพื่อส่งให้ฟังก์ชันอื่นใช้ต่อ"""
+    # โหลดของที่ใช้ซ้ำทุกคำถาม แล้วคืนเป็น dict เพื่อส่งให้ฟังก์ชันอื่นใช้ต่อ
     get_retriever(cfg["retrieval"])  # หยุดก่อนโหลด ถ้าเลือกวิธีค้นที่ยังไม่มี
     if use_llm:
         check_ollama(cfg["generation"])
@@ -56,26 +54,26 @@ def answer(rag: dict, question: str) -> dict:
 
 
 def search(rag: dict, question: str) -> list[dict]:
-    """คืน top_k ชิ้น เรียงจากใกล้คำถามที่สุด"""
+    # คืน top_k ชิ้น เรียงจากใกล้คำถามที่สุด
     settings = rag["cfg"]["retrieval"]
     retriever = get_retriever(settings)
     return retriever(question, rag["model"], rag["collection"], settings["top_k"])
 
 
 def apply_boost(rag: dict, question: str, chunks: list[dict]) -> list[dict]:
-    """เรียงชิ้นเดิมใหม่ตามโบนัสใน config (0 ทั้งคู่ = อันดับเดิม)"""
+    # เรียงชิ้นเดิมใหม่ตามโบนัสใน config (0 ทั้งคู่ = อันดับเดิม)
     settings = rag["cfg"]["retrieval"]
     return boost(question, chunks, settings.get("year_bonus", 0), settings.get("company_bonus", 0))
 
 
 def make_context(rag: dict, chunks: list[dict]):
-    """คืน (ข้อความ context, ที่มาของแต่ละป้าย, จำนวน token)"""
+    # คืน (ข้อความ context, ที่มาของแต่ละป้าย, จำนวน token)
     settings = rag["cfg"]["context"]
     return build_context(chunks, settings["max_evidence_tokens"], settings["tokenizer"], settings["header"])
 
 
 def ask_llm(rag: dict, prompt: str) -> dict:
-    """ถ้าเรียกโมเดลไม่สำเร็จ ให้คืนข้อความ error แทน เพื่อไม่ให้ผลค้นหายไปด้วย"""
+    # ถ้าเรียกโมเดลไม่สำเร็จ ให้คืนข้อความ error แทน เพื่อไม่ให้ผลค้นหายไปด้วย
     try:
         return generate_answer(prompt, rag["cfg"]["generation"])
     except requests.RequestException as error:

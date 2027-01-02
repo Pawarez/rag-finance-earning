@@ -1,15 +1,13 @@
-"""
-หาค่าโบนัสของ metadata boosting แล้ววัดผลเทียบ 4 แบบ (ไม่เรียก LLM)
-
-    python -m src.evaluation.compare_boost
-
-  1. แบ่งคำถามที่มีคำตอบเป็นชุดจูนกับชุดวัดผล อย่างละครึ่ง
-  2. ค้น 50 ชิ้นต่อข้อครั้งเดียว แล้วลองโบนัสทุกค่ากับชิ้นเดิม
-  3. เลือกโบนัสจากชุดจูนเท่านั้น
-  4. รายงานคะแนนของชุดวัดผล
-
-เฉลยใช้ตอนให้คะแนนเท่านั้น ไม่ได้ส่งเข้าระบบค้น
-"""
+# หาค่าโบนัสของ metadata boosting แล้ววัดผลเทียบ 4 แบบ (ไม่เรียก LLM)
+#
+#     python -m src.evaluation.compare_boost
+#
+#   1. แบ่งคำถามที่มีคำตอบเป็นชุดจูนกับชุดวัดผล อย่างละครึ่ง
+#   2. ค้น 50 ชิ้นต่อข้อครั้งเดียว แล้วลองโบนัสทุกค่ากับชิ้นเดิม
+#   3. เลือกโบนัสจากชุดจูนเท่านั้น
+#   4. รายงานคะแนนของชุดวัดผล
+#
+# เฉลยใช้ตอนให้คะแนนเท่านั้น ไม่ได้ส่งเข้าระบบค้น
 import json
 import random
 import time
@@ -59,7 +57,7 @@ def main() -> None:
 
 
 def split_questions(gold: list[dict]) -> tuple[list[str], list[str]]:
-    """แบ่งครึ่งภายในแต่ละประเภทคำถาม เพื่อให้สองชุดยากง่ายใกล้กัน"""
+    # แบ่งครึ่งภายในแต่ละประเภทคำถาม เพื่อให้สองชุดยากง่ายใกล้กัน
     by_type = defaultdict(list)
     for g in gold:
         by_type[g["question_type"]].append(g["question_id"])
@@ -74,7 +72,7 @@ def split_questions(gold: list[dict]) -> tuple[list[str], list[str]]:
 
 
 def score_all(rag, gold, questions, found, contexts, year_bonus, company_bonus) -> dict:
-    """คืน {question_id: คะแนนของข้อนั้น} ของโบนัสหนึ่งคู่ ใช้สูตรเดียวกับ retrieval_metrics"""
+    # คืน {question_id: คะแนนของข้อนั้น} ของโบนัสหนึ่งคู่ ใช้สูตรเดียวกับ retrieval_metrics
     set_bonus(rag, year_bonus, company_bonus)
     predictions = []
     for question_id, chunks in found.items():
@@ -100,12 +98,12 @@ def average(rows: dict, ids: list[str], metric: str) -> float:
 
 
 def pick_best(scores: dict, tune_ids: list[str], candidates: list[tuple]) -> tuple:
-    """คู่โบนัสที่คะแนนชุดจูนสูงสุด ถ้าเท่ากันเอาโบนัสรวมน้อยกว่า"""
+    # คู่โบนัสที่คะแนนชุดจูนสูงสุด ถ้าเท่ากันเอาโบนัสรวมน้อยกว่า
     return max(candidates, key=lambda bonus: (round(average(scores[bonus], tune_ids, TUNE_METRIC), 9), -sum(bonus)))
 
 
 def describe(scores: dict, bonus: tuple, tune_ids: list[str], test_ids: list[str]) -> dict:
-    """คะแนนของวิธีหนึ่ง และจำนวนข้อในชุดวัดผลที่ดีขึ้นหรือแย่ลงเทียบกับไม่ boost"""
+    # คะแนนของวิธีหนึ่ง และจำนวนข้อในชุดวัดผลที่ดีขึ้นหรือแย่ลงเทียบกับไม่ boost
     change = [scores[bonus][q][TUNE_METRIC] - scores[0, 0][q][TUNE_METRIC] for q in test_ids]
     return {"year_bonus": bonus[0], "company_bonus": bonus[1],
             "tune": {metric: average(scores[bonus], tune_ids, metric) for metric in METRICS},
@@ -114,7 +112,7 @@ def describe(scores: dict, bonus: tuple, tune_ids: list[str], test_ids: list[str
 
 
 def measure_speed(rag: dict, questions: list[str], chosen: dict) -> dict:
-    """จับเวลาค้น + boost ใหม่จริงทุกวิธี สลับวิธีไปทีละคำถามเพื่อให้เจอสภาพเครื่องเดียวกัน"""
+    # จับเวลาค้น + boost ใหม่จริงทุกวิธี สลับวิธีไปทีละคำถามเพื่อให้เจอสภาพเครื่องเดียวกัน
     total, boost_only = defaultdict(list), defaultdict(list)
     for question in questions:
         for name, bonus in chosen.items():

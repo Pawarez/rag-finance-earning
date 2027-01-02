@@ -1,4 +1,4 @@
-"""ทดสอบการเรียงใหม่ด้วยปีและบริษัท โดยไม่เปิดดัชนีหรือโหลดโมเดล"""
+# ทดสอบการเรียงใหม่ด้วยปีและบริษัท โดยไม่เปิดดัชนีหรือโหลดโมเดล
 import pytest
 
 from src.evaluation.compare_boost import pick_best, split_questions

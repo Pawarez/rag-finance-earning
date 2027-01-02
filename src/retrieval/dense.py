@@ -1,6 +1,4 @@
-"""
-ค้นแบบ dense: หา chunk ที่เวกเตอร์ใกล้กับคำถามที่สุด
-"""
+# ค้นแบบ dense: หา chunk ที่เวกเตอร์ใกล้กับคำถามที่สุด
 import math
 
 from src.indexing.embedder import encode_question
@@ -25,7 +23,7 @@ def search(question: str, model, collection, top_k: int) -> list[dict]:
 
 
 def format_results(found: dict) -> list[dict]:
-    """แปลงผลของ ChromaDB เป็นรายการเรียงจากใกล้ไปไกล (similarity = 1 - distance)"""
+    # แปลงผลของ ChromaDB เป็นรายการเรียงจากใกล้ไปไกล (similarity = 1 - distance)
     ids, distances = found["ids"][0], found["distances"][0]
     if len(set(ids)) != len(ids) or not all(math.isfinite(d) for d in distances):
         raise ValueError("Dense results contain duplicate IDs or non-finite distances.")

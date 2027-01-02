@@ -1,4 +1,4 @@
-"""ทดสอบโหมดสนทนาโดยไม่เปิด Ollama หรือดัชนีจริง"""
+# ทดสอบโหมดสนทนาโดยไม่เปิด Ollama หรือดัชนีจริง
 from unittest.mock import Mock, call
 
 import pytest

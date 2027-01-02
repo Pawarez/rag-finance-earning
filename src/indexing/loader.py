@@ -1,6 +1,4 @@
-"""
-อ่านไฟล์ chunk ของฮีโร่ และตรวจทุกบรรทัดก่อนนำไปสร้างดัชนี
-"""
+# อ่านไฟล์ chunk ของฮีโร่ และตรวจทุกบรรทัดก่อนนำไปสร้างดัชนี
 import hashlib
 import json
 from pathlib import Path
@@ -25,7 +23,7 @@ class Chunk(BaseModel):
 
 
 def load_chunks(path) -> list[Chunk]:
-    """อ่านทีละบรรทัด ถ้าผิดจะบอกเลขบรรทัด"""
+    # อ่านทีละบรรทัด ถ้าผิดจะบอกเลขบรรทัด
     validator = Draft202012Validator(json.loads(CHUNK_SCHEMA.read_text(encoding="utf-8")))
     chunks, ids = [], set()
     with open(path, encoding="utf-8") as file:
@@ -46,7 +44,7 @@ def load_chunks(path) -> list[Chunk]:
 
 
 def chunk_file_identity(path, chunk_set: str) -> tuple[str, set[str]]:
-    """คืน (sha256 ของไฟล์, chunk_id ทั้งหมด) ใช้เช็กว่าดัชนีตรงกับไฟล์นี้จริง"""
+    # คืน (sha256 ของไฟล์, chunk_id ทั้งหมด) ใช้เช็กว่าดัชนีตรงกับไฟล์นี้จริง
     digest, ids = hashlib.sha256(), set()
     with open(path, "rb") as file:
         for line_no, line in enumerate(file, start=1):

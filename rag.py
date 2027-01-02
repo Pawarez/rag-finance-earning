@@ -1,15 +1,13 @@
-"""
-ทางเข้าเดียวของระบบ RAG
-
-    python rag.py index                    สร้างดัชนี (ทำครั้งเดียวต่อชุด chunk)
-    python rag.py ask "What was ...?"      ถามหนึ่งข้อ
-    python rag.py chat                     ถามต่อเนื่อง พิมพ์ exit เพื่อออก
-    python rag.py run                      รันคำถามทั้งชุดและให้คะแนนการค้น
-
-ตัวเลือกที่ใช้บ่อย
-    --chunk-set naive    เปลี่ยนชุด chunk (naive, sentence, markdown, csv, json, flat)
-    --no-llm             ค้นอย่างเดียว ไม่เรียกโมเดล (ใช้กับ ask และ run)
-"""
+# ทางเข้าเดียวของระบบ RAG
+#
+#     python rag.py index                    สร้างดัชนี (ทำครั้งเดียวต่อชุด chunk)
+#     python rag.py ask "What was ...?"      ถามหนึ่งข้อ
+#     python rag.py chat                     ถามต่อเนื่อง พิมพ์ exit เพื่อออก
+#     python rag.py run                      รันคำถามทั้งชุดและให้คะแนนการค้น
+#
+# ตัวเลือกที่ใช้บ่อย
+#     --chunk-set naive    เปลี่ยนชุด chunk (naive, sentence, markdown, csv, json, flat)
+#     --no-llm             ค้นอย่างเดียว ไม่เรียกโมเดล (ใช้กับ ask และ run)
 import argparse
 import json
 import sys
@@ -43,10 +41,12 @@ def main(argv=None):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser = argparse.ArgumentParser(description="ระบบ RAG ถาม-ตอบจากงบการเงิน 10-K")
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("index", "ask", "chat", "run"):
-        command = commands.add_parser(name)
+    descriptions = {"index": "สร้างดัชนี (ทำครั้งเดียวต่อชุด chunk)", "ask": "ถามหนึ่งข้อ",
+                    "chat": "ถามต่อเนื่อง พิมพ์ exit เพื่อออก", "run": "รันคำถามทั้งชุดและให้คะแนนการค้น"}
+    for name, description in descriptions.items():
+        command = commands.add_parser(name, help=description, description=description)
         command.add_argument("--config", default="configs/rag.yaml")
         command.add_argument("--chunk-set", help="ถ้าไม่ใส่ ใช้ค่าใน config")
         if name in ("ask", "run"):

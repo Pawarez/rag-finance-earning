@@ -1,4 +1,4 @@
-"""ตรวจคำสั่งของ rag.py และการบันทึกผล โดยไม่เปิดดัชนีหรือโหลดโมเดลจริง"""
+# ตรวจคำสั่งของ rag.py และการบันทึกผล โดยไม่เปิดดัชนีหรือโหลดโมเดลจริง
 import json
 from unittest.mock import Mock
 
@@ -22,7 +22,7 @@ runs_dir: RUNS
 
 @pytest.fixture
 def config(tmp_path):
-    """เขียน config ชั่วคราว คืนฟังก์ชันที่ให้ path ของไฟล์"""
+    # เขียน config ชั่วคราว คืนฟังก์ชันที่ให้ path ของไฟล์
     def write(method="dense"):
         questions = tmp_path / "questions.jsonl"
         questions.write_text('{"question_id": "q-1", "question": "Revenue?"}\n')

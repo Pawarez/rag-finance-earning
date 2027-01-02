@@ -1,4 +1,4 @@
-"""ถามตอบผ่าน RAG ใน Terminal โดยเก็บคำถามล่าสุดไว้เฉพาะในหน่วยความจำ"""
+# ถามตอบผ่าน RAG ใน Terminal โดยเก็บคำถามล่าสุดไว้เฉพาะในหน่วยความจำ
 import re
 
 import requests
@@ -10,7 +10,7 @@ from .llm import generate_answer
 
 
 def standalone_question(question: str, previous: str, cfg: dict) -> str:
-    """ขยายคำถามต่อเนื่องก่อนค้น โดยไม่ใช้คำตอบเก่าเป็นหลักฐาน"""
+    # ขยายคำถามต่อเนื่องก่อนค้น โดยไม่ใช้คำตอบเก่าเป็นหลักฐาน
     if not previous or not re.match(r"(?i)^(?:(?:how about|what about|and)\b|แล้ว)", question):
         return question
     prompt = (

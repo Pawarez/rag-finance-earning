@@ -1,14 +1,12 @@
-"""
-รันคำถามทั้งชุด บันทึกผล แล้วให้คะแนนการค้น
-
-ผลอยู่ใน experiments/{วิธีค้น}/{ชุด chunk}/{run_id}/
-  config.json              ตั้งค่าอะไรไว้
-  predictions.jsonl        ผลของแต่ละคำถาม
-  retrieval_scores.csv     คะแนนรายข้อ
-  retrieval_summary.json   คะแนนรวม
-
-ไฟล์นี้อ่านแค่คำถาม ไม่ส่งเฉลยเข้าระบบ RAG (เฉลยใช้ตอนให้คะแนนเท่านั้น)
-"""
+# รันคำถามทั้งชุด บันทึกผล แล้วให้คะแนนการค้น
+#
+# ผลอยู่ใน experiments/{วิธีค้น}/{ชุด chunk}/{run_id}/
+#   config.json              ตั้งค่าอะไรไว้
+#   predictions.jsonl        ผลของแต่ละคำถาม
+#   retrieval_scores.csv     คะแนนรายข้อ
+#   retrieval_summary.json   คะแนนรวม
+#
+# ไฟล์นี้อ่านแค่คำถาม ไม่ส่งเฉลยเข้าระบบ RAG (เฉลยใช้ตอนให้คะแนนเท่านั้น)
 import hashlib
 import json
 from datetime import datetime, timezone
@@ -48,7 +46,7 @@ def short_name(chunk_set: str) -> str:
 
 
 def new_run_id(cfg: dict, use_llm: bool) -> str:
-    """เช่น dense_sentence_20270101_093000_123456_llm"""
+    # เช่น dense_sentence_20270101_093000_123456_llm
     retrieval = cfg["retrieval"]
     time_now = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
     suffix = "_llm" if use_llm else ""
@@ -71,7 +69,7 @@ def read_questions(path: str) -> list[dict]:
 
 # ---------- บันทึกผล (รูปแบบตาม schemas/run_config และ schemas/prediction) ----------
 def describe_run(rag: dict, run_id: str, experiment: str) -> dict:
-    """จดทุกค่าที่มีผลต่อคะแนน เพื่อให้รันซ้ำและเทียบกันได้"""
+    # จดทุกค่าที่มีผลต่อคะแนน เพื่อให้รันซ้ำและเทียบกันได้
     cfg = rag["cfg"]
     retrieval, embedding, context = cfg["retrieval"], cfg["embedding"], cfg["context"]
     filter_ticker = bool(retrieval.get("filter_ticker"))
@@ -111,7 +109,7 @@ def save_run_config(folder: Path, config: dict) -> None:
 
 
 def save_predictions(folder: Path, rag: dict, questions: list[dict]) -> None:
-    """เขียนทีละข้อ ถ้าหยุดกลางทาง ข้อที่ทำไปแล้วยังอยู่"""
+    # เขียนทีละข้อ ถ้าหยุดกลางทาง ข้อที่ทำไปแล้วยังอยู่
     failed = 0
     with (folder / "predictions.jsonl").open("w", encoding="utf-8", newline="\n") as file:
         for number, question in enumerate(questions, start=1):
@@ -125,7 +123,7 @@ def save_predictions(folder: Path, rag: dict, questions: list[dict]) -> None:
 
 
 def to_prediction(question_id: str, result: dict) -> dict:
-    """แปลงผลหนึ่งคำถามเป็นหนึ่งบรรทัดของ predictions.jsonl"""
+    # แปลงผลหนึ่งคำถามเป็นหนึ่งบรรทัดของ predictions.jsonl
     prediction = {
         "question_id": question_id,
         "ranked_chunks": [chunk["chunk_id"] for chunk in result["results"]],
