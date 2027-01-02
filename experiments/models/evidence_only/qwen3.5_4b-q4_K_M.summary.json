@@ -1,0 +1,44 @@
+{
+  "status": "ไม่จบ: ทำได้ 22 จาก 30 ข้อ ข้อที่ 23 (q-intc-margin-gross_margin-fy2024) เกินเวลา 180 วินาที",
+  "not_run": [
+    "q-intc-margin-gross_margin-fy2024",
+    "q-amzn-margin-operating_margin-fy2023",
+    "q-msft-margin-operating_margin-fy2026",
+    "q-meta-margin-operating_margin-fy2023",
+    "q-msft-multi_year-revenue-fy2024-fy2026",
+    "q-nvda-multi_year-revenue-fy2024-fy2026",
+    "q-tsla-multi_year-revenue-fy2023-fy2025",
+    "q-amzn-multi_year-revenue-fy2023-fy2025"
+  ],
+  "model": "qwen3.5:4b-q4_K_M",
+  "n_questions": 22,
+  "correct": 19,
+  "correct_by_skill": {
+    "calculate": "11/12",
+    "compare": "2/4",
+    "read": "6/6"
+  },
+  "correct_by_type": {
+    "change": "4/4",
+    "cross_company": "2/4",
+    "free_cash_flow": "4/4",
+    "growth": "3/4",
+    "lookup": "6/6"
+  },
+  "outcomes": {
+    "correct": 19,
+    "wrong_value": 2,
+    "miscalculated": 1
+  },
+  "context_window": 6144,
+  "mean_ms": 10433,
+  "median_ms": 10087,
+  "max_ms": 22540,
+  "mean_output_tokens": 128,
+  "gpu_used_before_mb": null,
+  "gpu_used_peak_mb": 2574,
+  "llm_ram_peak_mb": 3996,
+  "llm_vram_mb": 1769,
+  "llm_total_mb": 3162,
+  "n_on_cpu_partly": 22
+}

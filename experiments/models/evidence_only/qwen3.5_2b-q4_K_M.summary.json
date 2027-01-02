@@ -1,10 +1,15 @@
 {
   "model": "qwen3.5:2b-q4_K_M",
   "n_questions": 30,
-  "correct": 23,
+  "correct": 22,
+  "correct_by_skill": {
+    "calculate": "10/16",
+    "compare": "3/4",
+    "read": "9/10"
+  },
   "correct_by_type": {
     "change": "4/4",
-    "cross_company": "4/4",
+    "cross_company": "3/4",
     "free_cash_flow": "0/4",
     "growth": "2/4",
     "lookup": "5/6",
@@ -12,18 +17,20 @@
     "multi_year": "4/4"
   },
   "outcomes": {
-    "correct": 23,
+    "correct": 22,
+    "wrong_value": 2,
     "miscalculated": 5,
-    "refused": 1,
-    "wrong_value": 1
+    "refused": 1
   },
-  "mean_ms": 2338,
-  "median_ms": 1696,
-  "max_ms": 10771,
-  "mean_output_tokens": 141,
-  "gpu_used_before_mb": 107,
-  "gpu_used_peak_mb": 2394,
-  "llm_ram_peak_mb": 1805,
-  "llm_vram_mb": 1551,
-  "llm_total_mb": 1551
+  "context_window": 6144,
+  "mean_ms": 1727,
+  "median_ms": 1494,
+  "max_ms": 5791,
+  "mean_output_tokens": 143,
+  "gpu_used_before_mb": 65,
+  "gpu_used_peak_mb": 2440,
+  "llm_ram_peak_mb": 1498,
+  "llm_vram_mb": 1635,
+  "llm_total_mb": 1635,
+  "n_on_cpu_partly": 0
 }
