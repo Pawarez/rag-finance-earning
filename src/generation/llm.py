@@ -1,4 +1,6 @@
 # สร้าง prompt และเรียกโมเดลผ่าน Ollama
+import time
+
 import requests
 
 
@@ -52,3 +54,17 @@ def generate_answer(prompt: str, cfg: dict) -> dict:
     data = response.json()
     return {"answer": data["response"], "input_tokens": data.get("prompt_eval_count", 0),
             "output_tokens": data.get("eval_count", 0)}
+
+
+def unload_model(cfg: dict, wait_seconds: int = 30) -> None:
+    # สั่ง Ollama ปล่อยโมเดล RAM ที่ใช้เก็บ prompt เก่าจะถูกคืนด้วย แล้วรอจนปล่อยจริง
+    # ข้อถัดไปจะช้ากว่าปกติ เพราะต้องโหลดโมเดลใหม่
+    response = requests.post(f"{cfg['host']}/api/generate", json={"model": cfg["model"], "keep_alive": 0}, timeout=60)
+    response.raise_for_status()
+    for _ in range(wait_seconds * 2):
+        # ระหว่างปล่อยโมเดล Ollama ตอบช้า (เคยเจอ 5.7 วินาที) จึงต้องเผื่อเวลารอ
+        models = requests.get(f"{cfg['host']}/api/ps", timeout=60).json().get("models", [])
+        if cfg["model"] not in {m["name"] for m in models}:
+            return
+        time.sleep(0.5)
+    raise RuntimeError(f"Ollama ไม่ยอมปล่อย {cfg['model']} ภายใน {wait_seconds} วินาที")

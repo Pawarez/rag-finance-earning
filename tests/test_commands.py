@@ -8,6 +8,8 @@ import requests
 import rag
 from src import experiment, rag_system
 from src.config import full_chunk_set_name
+from src.evaluation.resources import summarize
+from src.generation import llm
 from src.retrieval import dense, get_retriever
 
 CONFIG = """
@@ -80,7 +82,7 @@ def test_command_line_overrides_config(config, monkeypatch):
     cfg, *rest = run.call_args.args
     assert cfg["retrieval"]["chunk_set"] == "table_aware_json"
     assert cfg["data"]["chunks"] == "chunks_table_aware_json.jsonl"
-    assert rest == [False, "test", None, False]
+    assert rest == [False, "test", None, False, False, "all", None]
 
 
 def fake_load_rag(cfg, use_llm):
@@ -106,6 +108,7 @@ def test_run_saves_and_scores(name, short, expected_experiment, use_llm, config,
     monkeypatch.setattr(experiment, "answer", fake_answer)
     monkeypatch.setattr(experiment, "save_resources", Mock())
     monkeypatch.setattr(experiment, "answer_metrics", Mock())
+    monkeypatch.setattr(experiment, "unload_model", Mock())
     monkeypatch.setattr(experiment.retrieval_metrics, "main", score)
     command = ["run", "--config", config(), "--chunk-set", name] + ([] if use_llm else ["--no-llm"])
     rag.main(command)
@@ -128,6 +131,7 @@ def test_run_refuses_to_overwrite(config, monkeypatch):
     monkeypatch.setattr(experiment, "answer", fake_answer)
     monkeypatch.setattr(experiment, "save_resources", Mock())
     monkeypatch.setattr(experiment, "answer_metrics", Mock())
+    monkeypatch.setattr(experiment, "unload_model", Mock())
     monkeypatch.setattr(experiment.retrieval_metrics, "main", Mock())
     command = ["run", "--config", config(), "--run-id", "same", "--no-llm"]
     rag.main(command)
@@ -144,3 +148,80 @@ def test_llm_failure_keeps_retrieval_result(monkeypatch):
     monkeypatch.setattr(rag_system, "generate_answer", Mock(side_effect=requests.ConnectionError("down")))
     result = rag_system.answer(fake, "Revenue?")
     assert result["results"] == ["chunk"] and result["error"] == "down" and "answer" not in result
+
+
+def run_questions(monkeypatch, tmp_path, count, failing=(), unload_every=2):
+    # รัน save_predictions กับโมเดลปลอม คืน (ข้อที่ถูกถาม, จำนวนครั้งที่ unload)
+    asked, unload = [], Mock()
+
+    def fake(rag, question):
+        asked.append(question)
+        result = {"results": [], "citations": {}, "context_tokens": 1, "retrieval_ms": 1}
+        if question in failing:
+            return result | {"error": "down"}
+        return result | {"answer": "x", "input_tokens": 1, "output_tokens": 1, "total_ms": 1}
+
+    monkeypatch.setattr(experiment, "answer", fake)
+    monkeypatch.setattr(experiment, "unload_model", unload)
+    questions = [{"question_id": f"q-{n}", "question": f"{n}"} for n in range(count)]
+    experiment.save_predictions(tmp_path, {"use_llm": True, "cfg": {"generation": {"unload_every": unload_every}}}, questions)
+    return asked, unload.call_count
+
+
+def read_lines(path):
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
+def test_unloads_every_n_questions_and_marks_first_after_load(monkeypatch, tmp_path):
+    asked, unloads = run_questions(monkeypatch, tmp_path, 5)
+    assert len(asked) == 5 and unloads == 3  # ก่อนข้อ 0, 2, 4
+    assert [row["first_after_load"] for row in read_lines(tmp_path / "memory.jsonl")] == [True, False, True, False, True]
+
+
+def test_question_after_a_crash_counts_as_after_load(monkeypatch, tmp_path):
+    run_questions(monkeypatch, tmp_path, 3, failing=("0",), unload_every=0)
+    assert [row["first_after_load"] for row in read_lines(tmp_path / "memory.jsonl")] == [True, True, False]
+
+
+def test_resume_runs_only_failed_cut_off_and_missing_questions(monkeypatch, tmp_path):
+    run_questions(monkeypatch, tmp_path, 3, failing=("1",))
+    with (tmp_path / "predictions.jsonl").open("a") as file:
+        file.write('{"question_id": "q-3", "ran')  # เครื่องดับระหว่างเขียน
+    experiment.keep_finished(tmp_path, use_llm=True)
+    asked, _ = run_questions(monkeypatch, tmp_path, 5)
+    assert asked == ["1", "3", "4"]
+    ids = [row["question_id"] for row in read_lines(tmp_path / "predictions.jsonl")]
+    assert sorted(ids) == ["q-0", "q-1", "q-2", "q-3", "q-4"]
+
+
+def test_resume_stops_when_settings_changed(tmp_path):
+    experiment.save_run_config(tmp_path, {"top_k": 50, "created_at": "a"})
+    experiment.check_same_config(tmp_path, {"top_k": 50, "created_at": "b"})
+    with pytest.raises(SystemExit, match="top_k"):
+        experiment.check_same_config(tmp_path, {"top_k": 20, "created_at": "b"})
+
+
+def test_tune_subset_never_contains_test_questions():
+    saved = json.loads(experiment.TUNE_LIST.read_text(encoding="utf-8"))
+    questions = [{"question_id": name} for name in saved["test_ids"] + saved["tune_ids"]]
+    chosen = {q["question_id"] for q in experiment.choose_questions(questions, "tune", None)}
+    assert chosen == set(saved["tune_ids"]) and not chosen & set(saved["test_ids"])
+    assert len(experiment.choose_questions(questions, "tune", 60)) == 60
+
+
+def test_time_ignores_first_question_after_load():
+    rows = [{"question_id": "a", "total_ms": 9000, "input_tokens": 10}, {"question_id": "b", "total_ms": 4000, "input_tokens": 20}]
+    report = summarize(rows, {"a"})
+    assert report["total_ms"]["mean"] == 4000 and report["n_excluded_from_time"] == 1
+    assert report["input_tokens"]["mean"] == 15
+
+
+def test_unload_waits_until_model_is_gone(monkeypatch):
+    replies = [{"models": [{"name": "qwen"}]}, {"models": []}]
+    post, get = Mock(), Mock(side_effect=lambda *args, **kwargs: Mock(json=lambda: replies.pop(0)))
+    monkeypatch.setattr(llm.requests, "post", post)
+    monkeypatch.setattr(llm.requests, "get", get)
+    monkeypatch.setattr(llm.time, "sleep", Mock())
+    llm.unload_model({"host": "http://x", "model": "qwen"})
+    assert post.call_args.kwargs["json"] == {"model": "qwen", "keep_alive": 0}
+    assert get.call_count == 2 and get.call_args.kwargs["timeout"] >= 30

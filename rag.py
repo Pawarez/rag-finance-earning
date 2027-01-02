@@ -8,6 +8,8 @@
 # ตัวเลือกที่ใช้บ่อย
 #     --chunk-set naive    เปลี่ยนชุด chunk (naive, sentence, markdown, csv, json, flat)
 #     --no-llm             ค้นอย่างเดียว ไม่เรียกโมเดล (ใช้กับ ask และ run)
+#     --subset tune        รันเฉพาะชุดจูน (ใช้กับ run)
+#     --resume             ทำต่อจากรอบที่ค้าง ใช้คู่กับ --run-id (ใช้กับ run)
 import argparse
 import json
 import sys
@@ -37,7 +39,8 @@ def main(argv=None):
     elif args.command == "chat":
         start_chat(cfg)
     elif args.command == "run":
-        run_experiment(cfg, not args.no_llm, args.run_id, args.experiment, args.overwrite)
+        run_experiment(cfg, not args.no_llm, args.run_id, args.experiment, args.overwrite,
+                       args.resume, args.subset, args.limit)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -56,7 +59,11 @@ def build_parser() -> argparse.ArgumentParser:
         if name == "run":
             command.add_argument("--run-id", help="ถ้าไม่ใส่ ตั้งชื่อตามวันเวลา")
             command.add_argument("--experiment", help="ชื่อชุดทดลองตาม schema เช่น C, E1")
-            command.add_argument("--overwrite", action="store_true", help="เขียนทับรอบที่ชื่อซ้ำ")
+            existing = command.add_mutually_exclusive_group()
+            existing.add_argument("--overwrite", action="store_true", help="เขียนทับรอบที่ชื่อซ้ำ")
+            existing.add_argument("--resume", action="store_true", help="ทำต่อจากรอบเดิม (ใช้คู่กับ --run-id)")
+            command.add_argument("--subset", choices=["all", "tune"], default="all", help="tune = เฉพาะชุดจูน 91 ข้อ")
+            command.add_argument("--limit", type=int, help="รันแค่กี่ข้อแรก")
     return parser
 
 

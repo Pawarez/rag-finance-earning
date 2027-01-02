@@ -7,6 +7,7 @@
 #   retrieval_summary.json   คะแนนรวม
 #   answer_summary.json      คะแนนคำตอบ (answer_scores.csv = รายข้อ)
 #   resources.json           token เวลา RAM และ VRAM
+#   memory.jsonl             RAM หลังตอบแต่ละข้อ และข้อไหนเพิ่งโหลดโมเดล
 #
 # ไฟล์นี้อ่านแค่คำถาม ไม่ส่งเฉลยเข้าระบบ RAG (เฉลยใช้ตอนให้คะแนนเท่านั้น)
 import hashlib
@@ -15,14 +16,18 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from src.evaluation import answer_metrics, retrieval_metrics
-from src.evaluation.resources import save_resources
+from src.evaluation.resources import free_ram_mb, llm_ram_mb, save_resources
 from src.generation.context import cited_chunk_ids
+from src.generation.llm import unload_model
 from src.indexing.vector_store import HNSW
 from src.rag_system import answer, load_rag
 
+TUNE_LIST = Path("experiments/boost/sentence_b2048.json")  # รายชื่อข้อของชุดจูนและชุดวัดผล
+
 
 def run_experiment(cfg: dict, use_llm: bool, run_id: str | None = None,
-                   experiment: str | None = None, overwrite: bool = False) -> Path:
+                   experiment: str | None = None, overwrite: bool = False,
+                   resume: bool = False, subset: str = "all", limit: int | None = None) -> Path:
     chunk_set = cfg["retrieval"]["chunk_set"]
     experiment = experiment or ("C" if chunk_set == "naive" else "lab01")
     if experiment == "C" and chunk_set != "naive":
@@ -30,17 +35,30 @@ def run_experiment(cfg: dict, use_llm: bool, run_id: str | None = None,
 
     run_id = run_id or new_run_id(cfg, use_llm)
     folder = run_folder(cfg, run_id)
-    if (folder / "predictions.jsonl").exists() and not overwrite:
-        raise SystemExit(f"{folder} มีผลอยู่แล้ว ใช้ชื่ออื่น หรือใส่ --overwrite")
+    if (folder / "predictions.jsonl").exists() and not (overwrite or resume):
+        raise SystemExit(f"{folder} มีผลอยู่แล้ว ใช้ชื่ออื่น หรือใส่ --resume (ทำต่อ) หรือ --overwrite (เขียนทับ)")
+    if resume and not (folder / "predictions.jsonl").exists():
+        raise SystemExit(f"{folder} ยังไม่มีผลให้ทำต่อ")
 
-    questions = read_questions(cfg["data"]["questions"])
+    all_questions = read_questions(cfg["data"]["questions"])
+    questions = choose_questions(all_questions, subset, limit)
     rag = load_rag(cfg, use_llm)
+    config = describe_run(rag, run_id, experiment) | {"question_subset": subset, "question_limit": limit}
 
     folder.mkdir(parents=True, exist_ok=True)
-    save_run_config(folder, describe_run(rag, run_id, experiment))
+    if resume:
+        check_same_config(folder, config)
+        keep_finished(folder, use_llm)
+    else:
+        save_run_config(folder, config)
+        for name in ("predictions.jsonl", "memory.jsonl"):
+            (folder / name).unlink(missing_ok=True)
     save_predictions(folder, rag, questions)
     save_resources(folder, cfg, use_llm)
-    score_retrieval(folder, cfg)
+    if len(questions) == len(all_questions):
+        score_retrieval(folder, cfg)
+    else:  # ตัวให้คะแนนการค้นนับข้อที่ไม่ได้รันเป็น 0 คะแนนรวมจึงใช้ไม่ได้
+        print("[run] รันแค่บางข้อ จึงข้ามการให้คะแนนการค้น")
     if use_llm:
         answer_metrics.print_summary(answer_metrics.score_run(folder))
     return folder
@@ -73,6 +91,46 @@ def read_questions(path: str) -> list[dict]:
     return questions
 
 
+def choose_questions(questions: list[dict], subset: str, limit: int | None) -> list[dict]:
+    # subset "tune" = เฉพาะชุดจูน ส่วน limit = เอาแค่กี่ข้อแรก
+    if subset == "tune":
+        tune_ids = set(json.loads(TUNE_LIST.read_text(encoding="utf-8"))["tune_ids"])
+        questions = [q for q in questions if q["question_id"] in tune_ids]
+    return questions[:limit]
+
+
+# ---------- ทำต่อจากรอบที่ค้าง ----------
+def check_same_config(folder: Path, config: dict) -> None:
+    # ถ้าค่าตั้งเปลี่ยน ผลครึ่งแรกกับครึ่งหลังจะเทียบกันไม่ได้
+    old = json.loads((folder / "config.json").read_text(encoding="utf-8"))
+    new = json.loads(json.dumps(config))
+    changed = [key for key in old.keys() | new.keys() if key != "created_at" and old.get(key) != new.get(key)]
+    if changed:
+        raise SystemExit(f"ทำต่อไม่ได้ เพราะค่าตั้งไม่ตรงกับรอบเดิม: {', '.join(sorted(changed))}")
+
+
+def keep_finished(folder: Path, use_llm: bool) -> None:
+    # เก็บเฉพาะข้อที่เสร็จ ข้อที่ error หรือเขียนไม่จบบรรทัดจะถูกรันใหม่
+    path = folder / "predictions.jsonl"
+    finished = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        try:
+            prediction = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if "error" not in prediction and ("raw_answer" in prediction or not use_llm):
+            finished.append(line + "\n")
+    temporary = folder / "predictions.tmp"
+    temporary.write_text("".join(finished), encoding="utf-8", newline="\n")
+    temporary.replace(path)
+
+
+def finished_ids(folder: Path) -> set[str]:
+    path = folder / "predictions.jsonl"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    return {json.loads(line)["question_id"] for line in lines}
+
+
 # ---------- บันทึกผล (รูปแบบตาม schemas/run_config และ schemas/prediction) ----------
 def describe_run(rag: dict, run_id: str, experiment: str) -> dict:
     # จดทุกค่าที่มีผลต่อคะแนน เพื่อให้รันซ้ำและเทียบกันได้
@@ -96,6 +154,7 @@ def describe_run(rag: dict, run_id: str, experiment: str) -> dict:
         "budget_tokenizer": context["tokenizer"],
         "context_window": cfg["generation"].get("context_window"),
         "max_output_tokens": cfg["generation"].get("max_output_tokens"),
+        "unload_every": cfg["generation"].get("unload_every", 0),
         "llm_model": cfg["generation"]["model"] if rag["use_llm"] else None,
         "benchmark_split": "all",
         "chunks_dataset_sha256": rag["chunks_sha"],
@@ -117,17 +176,47 @@ def save_run_config(folder: Path, config: dict) -> None:
 
 
 def save_predictions(folder: Path, rag: dict, questions: list[dict]) -> None:
-    # เขียนทีละข้อ ถ้าหยุดกลางทาง ข้อที่ทำไปแล้วยังอยู่
+    # เขียนทีละข้อ ถ้าหยุดกลางทาง ข้อที่ทำไปแล้วยังอยู่ และข้ามข้อที่เสร็จแล้ว
+    done = finished_ids(folder)
+    todo = [q for q in questions if q["question_id"] not in done]
+    if done:
+        print(f"[run] มีผลแล้ว {len(done)} ข้อ เหลืออีก {len(todo)} ข้อ")
+
+    unload_every = rag["cfg"]["generation"].get("unload_every", 0)
     failed = 0
-    with (folder / "predictions.jsonl").open("w", encoding="utf-8", newline="\n") as file:
-        for number, question in enumerate(questions, start=1):
-            prediction = to_prediction(question["question_id"], answer(rag, question["question"]))
-            failed += "error" in prediction
-            file.write(json.dumps(prediction, ensure_ascii=False) + "\n")
-            file.flush()
-            if number % 50 == 0 or number == len(questions):
-                print(f"[run] {number}/{len(questions)}")
+    first_after_load = True
+    for number, question in enumerate(todo):
+        if rag["use_llm"] and (number == 0 or (unload_every and number % unload_every == 0)):
+            free_model_memory(rag, number)
+            first_after_load = True
+        prediction = to_prediction(question["question_id"], answer(rag, question["question"]))
+        append_line(folder / "predictions.jsonl", prediction)
+        if rag["use_llm"]:
+            append_line(folder / "memory.jsonl", {
+                "question_id": question["question_id"], "first_after_load": first_after_load,
+                "llm_ram_mb": llm_ram_mb(), "free_ram_mb": free_ram_mb()})
+        first_after_load = "error" in prediction  # ถ้าโมเดลล้ม ข้อถัดไปต้องโหลดใหม่
+        if "error" in prediction:
+            failed += 1
+            print(f"[run] ข้อ {question['question_id']} ล้มเหลว: {prediction['error']}", flush=True)
+        if (number + 1) % 25 == 0 or number + 1 == len(todo):
+            print(f"[run] {number + 1}/{len(todo)} ล้มเหลว {failed}", flush=True)
     print(f"[run] เสร็จ ล้มเหลว {failed} ข้อ -> {folder}")
+    if failed:
+        print("[run] ใส่ --resume กับ --run-id เดิม เพื่อรันเฉพาะข้อที่ล้มเหลวใหม่")
+
+
+def free_model_memory(rag: dict, number: int) -> None:
+    # ปล่อยโมเดล แล้วพิมพ์ RAM ก่อนและหลัง ให้เห็นว่าคืนจริง
+    before = (llm_ram_mb(), free_ram_mb())
+    unload_model(rag["cfg"]["generation"])
+    after = (llm_ram_mb(), free_ram_mb())
+    print(f"[ram] หลังข้อ {number} | โมเดลใช้ {before[0]} -> {after[0]} MB | เครื่องเหลือ {before[1]} -> {after[1]} MB", flush=True)
+
+
+def append_line(path: Path, row: dict) -> None:
+    with path.open("a", encoding="utf-8", newline="\n") as file:
+        file.write(json.dumps(row, ensure_ascii=False) + "\n")
 
 
 def to_prediction(question_id: str, result: dict) -> dict:

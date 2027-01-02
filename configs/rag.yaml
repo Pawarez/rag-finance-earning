@@ -33,4 +33,5 @@ generation:
   context_window: 4096
   max_output_tokens: 512
   timeout_seconds: 180
+  unload_every: 25        # ตอนรันทั้งชุด: ปล่อยโมเดลทุกกี่ข้อ เพื่อคืน RAM (0 = ไม่ปล่อย)
 runs_dir: experiments
